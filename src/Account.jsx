@@ -1,3 +1,5 @@
+import { services } from "./catalog.js";
+import { places } from "./places.js";
 import { Admin } from "./Admin.jsx";
 import { Booking, Orders } from "./Booking.jsx";
 import { Staff } from "./Staff.jsx";
@@ -12,11 +14,21 @@ export async function request(action, data = {}) {
   if (!response.ok) throw Error(result.error);
   return result;
 }
-export default function Account({ initial }) {
+export default function Account({
+  initial,
+  pickup,
+  service,
+  preferred,
+  mode,
+  onUser,
+}) {
+  const [view, viewAs] = useState(initial);
+  const [register, signUp] = useState(initial === "provider");
   const [state, setState] = useState();
   const [error, warn] = useState("");
   const [busy, working] = useState(false);
   async function act(action, data = {}) {
+    if (busy) return;
     working(true);
     warn("");
     try {
@@ -25,7 +37,11 @@ export default function Account({ initial }) {
       if (["register", "login"].includes(action))
         result = await request("state");
       setState(result);
+      onUser(result?.user || null);
+      if (action === "book") viewAs("orders");
+      if (action === "logout") signUp(false);
       if (result?.notice) warn(result.notice);
+      return result;
     } catch (e) {
       warn(e.message);
     } finally {
@@ -54,7 +70,10 @@ export default function Account({ initial }) {
       cancelled = true;
     };
   }, [state?.user.id, busy]);
-  if (state === undefined) return <p>Loading account…</p>;
+  useEffect(() => {
+    document.querySelector("dialog")?.scrollTo(0, 0);
+  }, [view, state?.user.id, error]);
+  if (state === undefined) return <p className="loading">Loading account…</p>;
   return (
     <div className="account" aria-busy={busy}>
       {error && <p role="alert">{error}</p>}
@@ -63,12 +82,18 @@ export default function Account({ initial }) {
           onSubmit={(e) => {
             e.preventDefault();
             act(
-              e.nativeEvent.submitter.value,
+              register ? "register" : "login",
               Object.fromEntries(new FormData(e.target)),
             );
           }}
         >
-          <h2>My account</h2>
+          <h2>{register ? "Create an account" : "Sign in"}</h2>
+          {initial === "book" && (
+            <p>
+              {services[service][0]} · {places[pickup][0]}
+              {service === 7 ? " · In danger? Call 112 first." : ""}
+            </p>
+          )}
           <label>
             Email
             <input required type="email" name="email" />
@@ -77,22 +102,30 @@ export default function Account({ initial }) {
             Password · 12 characters minimum
             <input required type="password" minLength={12} name="password" />
           </label>
-          <label>
-            New account type
-            <select
-              name="role"
-              defaultValue={initial === "provider" ? "provider" : "customer"}
-            >
-              <option value="customer">Motorist</option>
-              <option value="provider">Service provider</option>
-              <option value="partner">Assistance partner</option>
-            </select>
-          </label>
-          <button disabled={busy} className="primary" value="login">
-            Sign in
-          </button>{" "}
-          <button disabled={busy} value="register">
-            Register
+          {register && (
+            <label>
+              New account type
+              <select
+                name="role"
+                defaultValue={initial === "provider" ? "provider" : "customer"}
+              >
+                <option value="customer">Motorist</option>
+                <option value="provider">Service provider</option>
+                <option value="partner">Assistance partner</option>
+              </select>
+            </label>
+          )}
+          <button className="primary" disabled={busy}>
+            {register ? "Register" : "Sign in"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              signUp(!register);
+              warn("");
+            }}
+          >
+            {register ? "Sign in instead" : "Create an account"}
           </button>
         </form>
       ) : (
@@ -105,39 +138,75 @@ export default function Account({ initial }) {
             <Staff state={state} act={act} />
           )}
           {state.user.role === "customer" && (
-            <>
-              <h3>My garage</h3>
-              {state.vehicles.map((v) => (
-                <div className="row" key={v.id}>
-                  {v.name}
-                  <button onClick={() => act("remove", { id: v.id })}>
-                    Remove
-                  </button>
-                </div>
+            <div className="options">
+              {[
+                ["book", "Book help"],
+                ["orders", "Bookings"],
+                ["account", "Garage"],
+              ].map(([key, name]) => (
+                <button
+                  key={key}
+                  aria-pressed={view === key}
+                  onClick={() => viewAs(key)}
+                >
+                  {name}
+                </button>
               ))}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  act("vehicle", { name: e.target.elements.vehicle.value });
-                  e.target.reset();
-                }}
-              >
-                <label>
-                  Vehicle
-                  <input
-                    name="vehicle"
-                    placeholder="e.g. Honda Activa"
-                    required
-                    maxLength={80}
-                  />
-                </label>
-                <button disabled={busy}>+ Add vehicle</button>
-              </form>
-              <Booking state={state} act={act} initial={initial} />
+            </div>
+          )}
+          {view === "provider" && state.user.role === "customer" && (
+            <p>Sign out to register a separate provider account.</p>
+          )}
+          {state.user.role === "customer" && view !== "orders" && (
+            <>
+              {(view !== "book" || !state.vehicles.length) && (
+                <>
+                  <h3>My garage</h3>
+                  {state.vehicles.map((v) => (
+                    <div className="row" key={v.id}>
+                      {v.name}
+                      <button onClick={() => act("remove", { id: v.id })}>
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      act("vehicle", { name: e.target.elements.vehicle.value });
+                      e.target.reset();
+                    }}
+                  >
+                    <label>
+                      Vehicle
+                      <input
+                        name="vehicle"
+                        placeholder="e.g. Honda Activa"
+                        required
+                        maxLength={80}
+                      />
+                    </label>
+                    <button disabled={busy}>+ Add vehicle</button>
+                  </form>
+                </>
+              )}
+              {view === "book" && (
+                <Booking
+                  state={state}
+                  act={act}
+                  initial={service}
+                  pickup={pickup}
+                  preferred={preferred}
+                  timing={mode}
+                />
+              )}
             </>
           )}
           {state.user.role === "admin" && <Admin state={state} act={act} />}
-          {state.jobs && <Orders state={state} act={act} />}
+          {state.jobs &&
+            (view === "orders" || state.user.role !== "customer") && (
+              <Orders state={state} act={act} />
+            )}
         </>
       )}
     </div>

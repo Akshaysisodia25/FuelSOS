@@ -1,18 +1,23 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { services } from "./catalog.js";
 import { places } from "./places.js";
-export function Booking({ state, act, initial }) {
+export function Booking({ state, act, initial, pickup, preferred, timing }) {
   const [service, select] = useState(Number.isInteger(initial) ? initial : 0);
-  const [mode, when] = useState(service === 8 ? "Scheduled" : "Standard");
+  const [mode, when] = useState(service === 8 ? "Scheduled" : timing);
   const [unit, measure] = useState("L");
   const [trip, setTrip] = useState();
+  const revision = useRef(0);
   if (!state.vehicles.length)
     return <p>Add a vehicle to compare nearby help.</p>;
   return (
     <>
       <h3>Request assistance</h3>
+      <p>{services[service][1]}</p>
       <form
-        onChange={() => setTrip(null)}
+        onChange={() => {
+          revision.current++;
+          setTrip(null);
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           const fields = Object.fromEntries(new FormData(e.target));
@@ -27,8 +32,18 @@ export function Booking({ state, act, initial }) {
             time: Date.parse(fields.time + "+05:30"),
             key: crypto.randomUUID(),
           };
-          setTrip(input);
-          act("search", input);
+          setTrip(null);
+          const current = ++revision.current;
+          act("search", input).then((result) => {
+            if (result?.match && revision.current === current) {
+              setTrip(input);
+              requestAnimationFrame(() =>
+                document
+                  .getElementById("quotes")
+                  ?.scrollIntoView({ block: "start" }),
+              );
+            }
+          });
         }}
       >
         <label>
@@ -43,7 +58,7 @@ export function Booking({ state, act, initial }) {
         </label>
         <label>
           Pickup in Yamunanagar
-          <select name="location">
+          <select name="location" defaultValue={pickup}>
             {places.map(([name], i) => (
               <option key={name} value={i}>
                 {name}
@@ -107,7 +122,7 @@ export function Booking({ state, act, initial }) {
             onChange={(e) => when(e.target.value)}
           >
             <option>Standard</option>
-            <option>Urgent</option>
+            <option value="Urgent">Emergency</option>
             <option>Scheduled</option>
           </select>
         </label>
@@ -121,22 +136,35 @@ export function Booking({ state, act, initial }) {
       </form>
       {trip && state.match && (
         <>
-          <p>Estimated distance · searched {state.match.radius} km</p>
+          <p id="quotes">
+            Estimated distance · searched {state.match.radius} km
+          </p>
           {!state.match.offers.length && (
             <p>
               No verified providers available. Try another service or check
               later.
             </p>
           )}
+          {preferred && !state.match.offers.some((o) => o.id === preferred) && (
+            <p>
+              The sample provider is unavailable. Choose from the current offers
+              below.
+            </p>
+          )}
           {state.match.offers.map((o, i) => (
             <article key={o.id}>
-              {!i && <small>Recommended</small>}
+              {o.id === preferred ? (
+                <small>Your selection</small>
+              ) : (
+                !i && <small>Recommended</small>
+              )}
               <h3>{o.name}</h3>
               <p>
-                {o.km} km · {o.eta} min · {o.rating.toFixed(1)}/5
+                {o.km} km · {o.eta} min · Available
               </p>
               <p>
-                Base ₹{o.base} + distance ₹{o.distance} + fuel ₹{o.materials}
+                Base ₹{o.base} + distance ₹{o.distance}
+                {o.materials > 0 && " + fuel ₹" + o.materials}
               </p>
               <button
                 className="primary"
@@ -144,7 +172,7 @@ export function Booking({ state, act, initial }) {
                   act("book", { ...trip, provider: o.id, total: o.total })
                 }
               >
-                Book & simulate ₹{o.total} payment
+                Confirm & simulate ₹{o.total} payment
               </button>
             </article>
           ))}

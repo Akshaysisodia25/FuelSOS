@@ -1,42 +1,35 @@
 import { build } from "esbuild";
-import { cpSync, rmSync } from "node:fs";
+import { cpSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 rmSync("dist", { recursive: true, force: true });
 cpSync("public", "dist", { recursive: true });
 await build({
   entryPoints: ["src/main.jsx"],
   bundle: true,
-  external: ["/road.webp"],
-  format: "esm",
-  splitting: true,
+  format: "iife",
   outdir: "dist",
   minify: true,
   jsx: "automatic",
   logLevel: "info",
 });
-import { readFileSync, writeFileSync } from "node:fs";
-const result = await build({
-  entryPoints: ["src/main.jsx"],
-  bundle: true,
-  external: ["/road.webp"],
-  write: false,
-  outdir: "dist",
-  minify: true,
-  jsx: "automatic",
-});
-const [script, style] = result.outputFiles;
-const photo =
-  "data:image/webp;base64," + readFileSync("public/road.webp", "base64");
+const css = readFileSync("dist/main.css", "utf8");
+const script = readFileSync("dist/main.js", "utf8");
+const assets = Object.fromEntries(
+  ["rescue", "shop1", "shop2", "shop3"].map((name) => [
+    name,
+    "data:image/webp;base64," +
+      readFileSync("public/" + name + ".webp", "base64"),
+  ]),
+);
 const html = readFileSync("public/index.html", "utf8")
-  .replace(
-    /<link .*?>/,
-    "<style>" + style.text.replaceAll("/road.webp", photo) + "</style>",
-  )
+  .replace(/<link .*?>/, () => "<style>" + css + "</style>")
   .replace(/<script .*?<\/script>/, "")
   .replace(
     "</body>",
     () =>
-      "<script>" +
-      script.text.replaceAll("</script", "<\\/script") +
+      "<script>globalThis.previewAssets=" +
+      JSON.stringify(assets) +
+      ";" +
+      script.replaceAll("</script", "<\\/script") +
       "</script></body>",
   );
 writeFileSync("dist/preview.html", html);

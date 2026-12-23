@@ -28,7 +28,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { services, estimate } from "./src/catalog.js";
 import { unlinkSync } from "node:fs";
-test("renders story, catalogue, all service forms and provider entry", async (t) => {
+test("renders marketplace, catalogue, all service forms and provider entry", async (t) => {
   const outfile = "./.render-check.mjs";
   await build({
     entryPoints: ["src/App.jsx"],
@@ -40,18 +40,21 @@ test("renders story, catalogue, all service forms and provider entry", async (t)
     outfile,
   });
   t.after(() => unlinkSync(outfile));
-  const { default: App, Request, Provider } = await import(outfile);
+  const { default: App, Request, Provider, results } = await import(outfile);
+  assert.deepEqual(results("puncture"), [2]);
+  assert.deepEqual(results("EV assistance"), [6]);
+  assert.deepEqual(results("jump start"), [3]);
+  assert.deepEqual(results("unavailable service"), []);
   const html = renderToStaticMarkup(createElement(App));
   for (const label of [
-    "Stranded?",
-    "Emergency SOS",
-    "Simulation mode",
-    "Find nearby help",
-    "Help is on the way",
-    "Whatever the road brings",
-    "Explore services",
+    "Roadside help",
+    "Search services",
+    "Simulation only",
+    "Nearby providers",
+    "Emergency roadside assistance",
+    "Partner with us",
+    "My bookings",
     "How it works",
-    "Need a hand?",
   ])
     assert.ok(html.includes(label), label);
   assert.match(renderToStaticMarkup(createElement(Provider)), /Business name/);

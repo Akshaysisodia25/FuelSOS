@@ -16,3 +16,9 @@ Git metadata was read-only. Milestone commits are preserved in FuelSOS.bundle. P
 - Ten tests pass in Node including isolated SQLite workflows, HTTP request adapter checks and static React rendering. The production build passes. The registry was unavailable, so pinned packages were extracted from the local cache. A clean online installation remains unverified.
 - Local server startup failed with EPERM on 127.0.0.1:4173 for both start and dev. Browser inspection of desktop, mobile, keyboard behavior, frame rates and live requests is pending. The full-stack UI and hosted deployment are unverified. No deployment was attempted.
 - Remaining differences include stylized models, simulated preset locations, manual staff dispatch, immediate refunds and polling. Full route navigation, road data, live GPS, production hardening and cross-browser testing are outstanding.
+
+## Marketplace redesign
+
+Replaced cinematic sections with pickup, service search, a nine-service catalogue, sample offers, price breakdown and emergency guidance. Reused the server ranking function for the sample cards. Authenticated quotes remain authoritative. Removed Three.js, the old scenes and highway image. Added a responsive bottom bar and booking sheets.
+
+The existing local server was reachable on 127.0.0.1:4173. Inspected at desktop widths 1280 and 1366, tablet 768 and phone widths 320 and 390. Checked pickup repricing, a sample invoice breakdown, keyboard search, sign-in handoff and emergency dialog. No warnings or errors appeared in the final browser check. All ten Node tests and production build passed. Authenticated workflows were tested through the API with temporary databases. A signed-in browser checkout was not performed.

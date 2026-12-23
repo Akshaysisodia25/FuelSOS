@@ -83,3 +83,7 @@ The current pilot uses a single React entry and role-specific views in the accou
 |manage|id and verify, disable or enable operation|
 
 SQLite stores users, sessions, vehicles, jobs and audit. Job details hold the quote snapshot, payment state, timestamps and review. Immediate transactions serialize changes. Booking keys and a partial unique index protect against duplicate bookings and assignments. The local model uses whole rupees and recomputes quotes at confirmation. Three-second state polling supports a one-minute interpolated simulated journey. Demo records advance on customer refresh. Account-backed providers use manual acceptance and partner assignment. Dispatch uses approximate distances between five simulated points. Routing integration, SSE and the normalized schema above remain future targets.
+
+## Marketplace revision
+
+The current design replaces the earlier cinematic direction. Prioritize immediate access to location, service categories, search and price information. The public page uses the same demo pricing logic as the fallback search. Sign-in and vehicle selection precede server-confirmed offers. Provider ratings are omitted from the interface. Movement is limited to interaction feedback, dialog entry and tracking progress. No WebGL is required.

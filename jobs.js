@@ -1,4 +1,4 @@
-import { rank } from "./matching.js";
+import { rank, demoOffers } from "./matching.js";
 import { places } from "./src/places.js";
 import { services } from "./src/catalog.js";
 import { randomInt } from "node:crypto";
@@ -87,23 +87,7 @@ export function jobs({
       }));
     let match = rank(providers, trip);
     if (!match.offers.length) {
-      const samples = ["North Garage", "City Roadside", "Highway Assist"].map(
-        (name, index) => ({
-          id: -1 - index,
-          enabled: true,
-          approved: true,
-          rating: 4.8 - index * 0.2,
-          reliability: 0.95 - index * 0.03,
-          profile: {
-            service,
-            available: true,
-            name: "Demo · " + name,
-            location: index,
-            rate: 18 - index * 3,
-          },
-        }),
-      );
-      match = rank(samples, trip);
+      match = demoOffers(trip);
     }
     if (action === "search") result.match = match;
     else {

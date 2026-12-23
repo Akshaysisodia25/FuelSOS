@@ -59,3 +59,24 @@ export function rank(providers, trip, radii = [2, 5, 10, 20]) {
       .sort((a, b) => a.score - b.score || a.id - b.id),
   };
 }
+
+export function demoOffers(trip) {
+  const { service } = trip;
+  const samples = ["North Garage", "City Roadside", "Highway Assist"].map(
+    (name, index) => ({
+      id: -1 - index,
+      enabled: true,
+      approved: true,
+      rating: 4.8 - index * 0.2,
+      reliability: 0.95 - index * 0.03,
+      profile: {
+        service,
+        available: true,
+        name: "Demo · " + name,
+        location: index,
+        rate: 18 - index * 3,
+      },
+    }),
+  );
+  return rank(samples, trip);
+}

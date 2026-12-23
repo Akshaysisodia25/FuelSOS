@@ -9,11 +9,11 @@ Use Node 24+ with npm. Dependencies are already installed in the current workspa
 - npm run dev builds the application, serves http://127.0.0.1:4173 and rebuilds after changes in src or public. Refresh after changes and restart for backend edits.
 - npm test runs isolated SQLite, pricing, HTTP and React markup tests.
 - npm run build creates dist. npm start serves the existing build.
-- Open dist/preview.html directly for the public story and local estimates. Accounts and shared jobs require the HTTP server.
+- Open dist/preview.html directly for the service catalogue and local estimates. Accounts and shared jobs require the HTTP server.
 
 ## Try the simulation
 
-Choose Get Assistance and register a Motorist account with fictional details and a unique password of 12–128 characters. Add a vehicle and compare offers. When no matching business is available the server supplies three clearly marked Demo businesses. Select one to simulate payment. Keep My account open and check Service history. The simulated driver travels for one minute from the requested start time. Enter the displayed OTP to simulate handover, save the text invoice and leave a review. A separate request can be cancelled to test an immediate simulated refund.
+Choose a service and register a Motorist account with fictional details and a unique password of 12–128 characters. Add a vehicle and compare offers. When no matching business is available the server supplies three clearly marked Demo businesses. Select one to simulate payment. Keep My account open and check Service history. The simulated driver travels for one minute from the requested start time. Enter the displayed OTP to simulate handover, save the text invoice and leave a review. A separate request can be cancelled to test an immediate simulated refund.
 
 ## Run all four roles
 
@@ -25,6 +25,6 @@ Register a provider, enter a name, choose one service and enable availability. V
 
 Keep fuel.sqlite private. Stop the server before copying the database for backup or restoring it alongside the matching source revision. The local HTTP app enforces loopback origins. A hosted rollout requires HTTPS session settings, explicit hosted origins, validated migrations and restore tests, persistent throttling and browser QA. No hosted release has been made.
 
-The hero road.webp was created with ImageGen and compressed with cwebp. The city, vehicles and animated routes are original procedural geometry in src/scene.js using Three.js (MIT). Icons use Lucide React (ISC and MIT). The offline preview embeds the image and scripts. The HTTP build lazy-loads Three.js.
+The marketplace uses a compact pickup selector, service search, nine categories and sample provider estimates. The authenticated comparison uses the current server response. The truck illustration and three simulated provider images were generated for FuelSOS with ImageGen and compressed as WebP. Lucide React provides the icons (ISC and MIT). The standalone preview embeds the images and scripts.
 
 See PROJECT_PLAN.md and PROGRESS.md for contracts and verification.
