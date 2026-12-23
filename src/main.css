@@ -83,7 +83,7 @@ a:hover {
   outline: 3px solid #b34700;
   outline-offset: 3px;
 }
-svg {
+svg:not(.leaflet-overlay-pane > svg) {
   width: 19px;
   height: 19px;
   flex-shrink: 0;

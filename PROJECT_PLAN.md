@@ -94,3 +94,6 @@ Use compressed original illustrations and short interaction-triggered animations
 
 ### Google integration decision
 Keep existing SQLite sessions and add a subject-to-user identity table. Use browser Google Identity Services with server verification and no delegated Google API permissions. Preserve numeric areas and store optional validated pickup coordinates in job details. Complete live validation after Google Cloud provisioning.
+
+### Map provider update
+Use Leaflet and public OpenStreetMap raster tiles for low-volume interactive demos with visible attribution. Retain GPS, local area search, coordinate input and schematic fallback. No remote geocoder or route engine. Google Identity Services stays separate.

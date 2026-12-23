@@ -2,6 +2,7 @@ import { googleConfig } from "./google.js";
 import { serve } from "./api.js";
 import { readFile } from "node:fs/promises";
 const types = {
+  txt: "text/plain",
   html: "text/html",
   css: "text/css",
   js: "text/javascript",
@@ -10,7 +11,7 @@ const types = {
 export async function handle(req, res) {
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://maps.googleapis.com https://maps.gstatic.com; frame-src https://accounts.google.com https://www.google.com https://maps.google.com; connect-src 'self' https://accounts.google.com https://*.googleapis.com https://*.gstatic.com https://*.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com; connect-src 'self' https://accounts.google.com https://*.googleapis.com https://*.gstatic.com https://*.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://tile.openstreetmap.org data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
   );
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
@@ -35,7 +36,7 @@ export async function handle(req, res) {
       .end(JSON.stringify({ simulation: true }));
   const file = path === "/" || path === "/preview.html" ? "/index.html" : path;
   const type = types[file.split(".").pop()];
-  if (!type || !/^\/[\w-]+\.(html|css|js|webp)$/.test(file))
+  if (!type || !/^\/[\w-]+\.(html|css|js|webp|txt)$/.test(file))
     return res.writeHead(404).end();
   try {
     const data = await readFile("dist" + file);

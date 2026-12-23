@@ -1,3 +1,4 @@
+import { StreetMap } from "./StreetMap.jsx";
 import { useState, useId } from "react";
 import {
   List,
@@ -187,13 +188,20 @@ export function Discovery({
       )}
       <div className={map ? "mapLayout" : ""}>
         {map && (
-          <LocalMap
-            point={point}
-            pickup={pickup}
+          <StreetMap
+            place={point ?? places[pickup]}
             offers={ranked}
             active={active.id}
             onSelect={highlight}
-          />
+          >
+            <LocalMap
+              point={point}
+              pickup={pickup}
+              offers={ranked}
+              active={active.id}
+              onSelect={highlight}
+            />
+          </StreetMap>
         )}
         <div className="providers" key={service + sort + map + pickup}>
           {ranked.map((o) => (
@@ -277,23 +285,29 @@ export function Tracking({ job }) {
               : job.state}
         </span>
       </div>
-      <div className="localmap">
-        <Streets />
-        <svg className="route" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path
-            d={"M" + route.map((point) => point.join(",")).join(" L")}
-            fill="none"
-            stroke="#f97316"
-            strokeWidth="5"
-            vectorEffect="non-scaling-stroke"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <span className="destination">Pickup</span>
-        <span className="moving" style={{ left: x + "%", top: y + "%" }}>
-          <CarFront />
-        </span>
-      </div>
+      <StreetMap place={pickupPlace(job)} job={job}>
+        <div className="localmap">
+          <Streets />
+          <svg
+            className="route"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <path
+              d={"M" + route.map((point) => point.join(",")).join(" L")}
+              fill="none"
+              stroke="#f97316"
+              strokeWidth="5"
+              vectorEffect="non-scaling-stroke"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="destination">Pickup</span>
+          <span className="moving" style={{ left: x + "%", top: y + "%" }}>
+            <CarFront />
+          </span>
+        </div>
+      </StreetMap>
       <button aria-expanded={details} onClick={() => toggle(!details)}>
         <LocateFixed />
         {details ? "Hide route" : "Route details"}

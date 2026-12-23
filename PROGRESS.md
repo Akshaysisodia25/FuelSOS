@@ -31,3 +31,6 @@ Added custom automotive artwork, service interactions, linked provider-map and l
 - Added optional Google Maps selection and geocoding, GPS and manual points, Maps links and precise simulated pickup pricing.
 - Added Google Identity Services with server verification and explicit account linking. No Google credentials in this workspace. Live Google testing is pending console sign-in and setup.
 - Local build and 14 tests passed. Browser check on port 4174 confirmed a sample coordinate updated the Maps URL and nearest quote from ₹203 to ₹208. Password sign-in stays available without Google.
+
+## OpenStreetMap migration
+Replaced Google Maps with lazy-loaded Leaflet and attributed OSM tiles for pickup, provider discovery and simulated tracking. Google OAuth remains configured locally. Verified in browser that tapping and dragging change coordinates, quote and linked provider cards, and that an isolated trip displays its route, moving vehicle, ETA and arrival. The temporary browser fixture is excluded from the rebuilt distribution. GPS permission and Google account login were not exercised.

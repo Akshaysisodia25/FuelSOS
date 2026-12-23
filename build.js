@@ -2,7 +2,10 @@ import { build } from "esbuild";
 import { cpSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 rmSync("dist", { recursive: true, force: true });
 cpSync("public", "dist", { recursive: true });
+cpSync("node_modules/leaflet/dist/leaflet.js", "dist/leaflet.js");
+cpSync("node_modules/leaflet/LICENSE", "dist/leaflet-license.txt");
 await build({
+  loader: { ".png": "dataurl" },
   entryPoints: ["src/main.jsx"],
   bundle: true,
   format: "iife",

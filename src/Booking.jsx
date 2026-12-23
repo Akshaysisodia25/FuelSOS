@@ -1,4 +1,4 @@
-import { Pickup, MapsLink } from "./Google.jsx";
+import { Pickup, MapsLink } from "./Pickup.jsx";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowLeft,

@@ -1,4 +1,4 @@
-import { Pickup } from "./Google.jsx";
+import { Pickup } from "./Pickup.jsx";
 import { useState, useRef, useEffect } from "react";
 import { Scene, ServiceArt } from "./Artwork.jsx";
 import { Discovery } from "./Discovery.jsx";

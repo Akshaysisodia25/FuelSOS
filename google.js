@@ -16,13 +16,11 @@ export function googleConfig() {
       console.warn("Google configuration unreadable");
   }
   const clientId = process.env.GOOGLE_CLIENT_ID || env.GOOGLE_CLIENT_ID || "";
-  const mapsKey =
-    process.env.GOOGLE_MAPS_API_KEY || env.GOOGLE_MAPS_API_KEY || "";
+
   return {
     clientId: /^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)
       ? clientId
       : "",
-    mapsKey: /^AIza[\w-]{35}$/.test(mapsKey) ? mapsKey : "",
   };
 }
 export function issueNonce(res) {

@@ -128,3 +128,25 @@ test("illustrated services, projected markers and tracking endpoints", async (t)
     if (initial === 8) assert.match(form, /datetime-local/);
   }
 });
+
+test("Maps use local Leaflet and OSM without a Google Maps key", async () => {
+  const config = JSON.parse((await request("/api/google/config")).body);
+  assert.deepEqual(Object.keys(config), ["clientId"]);
+  const headers = {};
+  await handle(
+    { method: "GET", url: "/api/google/config" },
+    {
+      setHeader(name, value) {
+        headers[name] = value;
+      },
+      writeHead() {
+        return this;
+      },
+      end() {},
+    },
+  );
+  const policy = headers["Content-Security-Policy"];
+  assert.match(policy, /img-src [^;]*https:\/\/tile\.openstreetmap\.org/);
+  assert.doesNotMatch(policy, /maps\.google/);
+  assert.match(policy, /accounts\.google\.com\/gsi\/client/);
+});
