@@ -14,7 +14,13 @@ await build({
 const css = readFileSync("dist/main.css", "utf8");
 const script = readFileSync("dist/main.js", "utf8");
 const assets = Object.fromEntries(
-  ["rescue", "shop1", "shop2", "shop3"].map((name) => [
+  [
+    "roadside",
+    ...Array.from({ length: 9 }, (_, i) => "service" + i),
+    "shop1",
+    "shop2",
+    "shop3",
+  ].map((name) => [
     name,
     "data:image/webp;base64," +
       readFileSync("public/" + name + ".webp", "base64"),

@@ -38,7 +38,7 @@ export default function Account({
         result = await request("state");
       setState(result);
       onUser(result?.user || null);
-      if (action === "book") viewAs("orders");
+
       if (action === "logout") signUp(false);
       if (result?.notice) warn(result.notice);
       return result;
@@ -159,7 +159,7 @@ export default function Account({
           )}
           {state.user.role === "customer" && view !== "orders" && (
             <>
-              {(view !== "book" || !state.vehicles.length) && (
+              {view !== "book" && (
                 <>
                   <h3>My garage</h3>
                   {state.vehicles.map((v) => (
@@ -198,6 +198,8 @@ export default function Account({
                   pickup={pickup}
                   preferred={preferred}
                   timing={mode}
+                  busy={busy}
+                  track={() => viewAs("orders")}
                 />
               )}
             </>

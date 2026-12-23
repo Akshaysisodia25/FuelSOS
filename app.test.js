@@ -73,3 +73,58 @@ test("fuel budgets, litre presets, distance and invalid estimates", () => {
     assert.equal(estimate(i, 3).total, services[i][2] + 45);
   for (const km of [-1, 21, NaN]) assert.throws(() => estimate(0, km));
 });
+test("illustrated services, projected markers and tracking endpoints", async (t) => {
+  const outfile = "./.discovery-check.mjs";
+  await build({
+    stdin: {
+      contents:
+        'export * from "./src/Discovery.jsx";export * from "./src/Booking.jsx"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    jsx: "automatic",
+    packages: "external",
+    outfile,
+  });
+  t.after(() => unlinkSync(outfile));
+  const { Booking, project, routePosition, LocalMap, Tracking } = await import(
+    outfile
+  );
+  const { demoOffers } = await import("./matching.js");
+  for (let pickup = 0; pickup < 5; pickup++) {
+    const point = project(pickup);
+    assert.ok(point.every((v) => v > 0 && v < 100));
+    const { offers } = demoOffers({ location: pickup, service: 1 });
+    const map = renderToStaticMarkup(
+      createElement(LocalMap, { pickup, offers, active: offers[0].id }),
+    );
+    assert.equal(map.match(/aria-pressed="true"/g).length, 1);
+    assert.equal(map.match(/class="pin"/g).length, offers.length);
+  }
+  assert.deepEqual(routePosition(-1), [12, 76]);
+  assert.deepEqual(routePosition(0.5), [46, 70]);
+  assert.deepEqual(routePosition(2), [87, 22]);
+  const tracking = renderToStaticMarkup(
+    createElement(Tracking, {
+      job: { state: "arrived", origin: 1, location: 0 },
+    }),
+  );
+  assert.match(tracking, /Arrived/);
+  for (let initial = 0; initial < services.length; initial++) {
+    const form = renderToStaticMarkup(
+      createElement(Booking, {
+        state: { vehicles: [] },
+        initial,
+        pickup: 0,
+        timing: "Standard",
+      }),
+    );
+    assert.match(form, /Step 1 of 6/);
+    assert.ok(form.includes("service" + initial + ".webp"));
+    if (initial === 0) assert.match(form, /Increase amount/);
+    if (initial === 7) assert.match(form, /112/);
+    if (initial === 8) assert.match(form, /datetime-local/);
+  }
+});

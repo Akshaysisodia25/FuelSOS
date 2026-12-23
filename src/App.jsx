@@ -1,14 +1,8 @@
 import { useState, useRef, useEffect } from "react";
+import { Scene, ServiceArt } from "./Artwork.jsx";
+import { Discovery } from "./Discovery.jsx";
 import {
   Fuel,
-  Truck,
-  Disc3,
-  BatteryCharging,
-  Wrench,
-  KeyRound,
-  PlugZap,
-  TriangleAlert,
-  CalendarClock,
   MapPin,
   UserRound,
   ChevronDown,
@@ -18,10 +12,10 @@ import {
   House,
   ReceiptText,
   LifeBuoy,
-  Clock3,
-  ChevronRight,
   BriefcaseBusiness,
   Check,
+  Wrench,
+  TriangleAlert,
 } from "lucide-react";
 import { services } from "./catalog.js";
 import { places } from "./places.js";
@@ -29,17 +23,6 @@ import { demoOffers } from "../matching.js";
 import Account, { request } from "./Account.jsx";
 import { Request, Provider } from "./Offline.jsx";
 export { Request, Provider };
-const icons = [
-  Fuel,
-  Truck,
-  Disc3,
-  BatteryCharging,
-  Wrench,
-  KeyRound,
-  PlugZap,
-  TriangleAlert,
-  CalendarClock,
-];
 const names = [
   "Fuel delivery",
   "Towing",
@@ -62,9 +45,6 @@ const terms = [
   "crash",
   "scheduled maintenance",
 ];
-function imagePath(name) {
-  return globalThis.previewAssets?.[name] || "/" + name + ".webp";
-}
 const offline =
   typeof location !== "undefined" && location.protocol === "file:";
 export function results(query) {
@@ -100,7 +80,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [preferred, prefer] = useState(null);
   const [mode, setMode] = useState("Standard");
-  const [sort, sortBy] = useState("Recommended");
+
   const dialog = useRef();
   const input = useRef();
   const matches = results(query);
@@ -112,10 +92,6 @@ export default function App() {
     unit: "L",
     fuel: "Petrol",
   }).offers;
-  if (sort !== "Recommended")
-    offers.sort((a, b) =>
-      sort === "Price" ? a.total - b.total : a.eta - b.eta,
-    );
   useEffect(() => {
     if (!offline)
       request("state")
@@ -152,6 +128,9 @@ export default function App() {
             <span>{area}, Yamunanagar</span>
             <ChevronDown size={15} />
           </button>
+          <button className="quickSOS" onClick={emergency}>
+            <LifeBuoy /> SOS
+          </button>
           <nav>
             <button onClick={() => show("provider")}>
               <BriefcaseBusiness />
@@ -173,9 +152,11 @@ export default function App() {
           <div className="wrap banner">
             <div className="copy">
               <h1>
-                Roadside help, <span>on demand.</span>
+                Roadside help<span>,</span>
+                <br />
+                <span>right near you.</span>
               </h1>
-              <p>Find fuel, towing and repairs near you.</p>
+              <p>Choose a service, compare prices and track help live.</p>
               <form
                 className="finder"
                 onSubmit={(e) => {
@@ -254,12 +235,7 @@ export default function App() {
                 Simulation only · No real dispatch or payments
               </small>
             </div>
-            <img
-              className="rescue"
-              src={imagePath("rescue")}
-              alt=""
-              fetchPriority="high"
-            />
+            <Scene locate={locate} />
           </div>
         </section>
         <div className="wrap">
@@ -273,89 +249,33 @@ export default function App() {
             </div>
             <div className="categories">
               {names.map((name, i) => {
-                const Icon = icons[i];
                 return (
                   <button
                     aria-label={services[i][0]}
                     key={name}
                     onClick={() => book(i)}
                   >
-                    <span>
-                      <Icon />
-                    </span>
+                    <ServiceArt index={i} />
                     {name}
                   </button>
                 );
               })}
             </div>
           </section>
-          <section id="nearby">
-            <div className="heading">
-              <h2>Nearby providers</h2>
-              <label className="sort">
-                <select
-                  aria-label="Sort providers"
-                  value={sort}
-                  onChange={(e) => sortBy(e.target.value)}
-                >
-                  <option>Recommended</option>
-                  <option>Fastest</option>
-                  <option>Price</option>
-                </select>
-                <ChevronDown />
-              </label>
-            </div>
-            <div className="context">
-              <select
-                aria-label="Compare service"
-                value={service}
-                onChange={(e) => {
-                  select(+e.target.value);
-                  search("");
-                }}
-              >
-                {services.map(([name], i) => (
-                  <option value={i} key={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>{" "}
-              · Simulated providers{service === 0 ? " · 1 L petrol" : ""}
-            </div>
-            {service === 7 && (
-              <p>In danger or injured? Call 112 before arranging recovery.</p>
-            )}
-            <div className="providers">
-              {offers.map((o) => (
-                <button
-                  key={o.id}
-                  onClick={() => {
-                    prefer(o.id);
-                    show("estimate");
-                  }}
-                >
-                  <img src={imagePath("shop" + -o.id)} alt="" loading="lazy" />
-                  <div className="details">
-                    <div className="line">
-                      <h3>{o.name.replace("Demo · ", "")}</h3>
-                      <small>Available</small>
-                    </div>
-                    <p>
-                      <Clock3 />
-                      {o.eta} min <span>·</span>
-                      {o.km} km away
-                    </p>
-                    <div className="line price">
-                      {names[service]}
-                      <strong>
-                        ₹{o.total} <ChevronRight />
-                      </strong>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
+          <Discovery
+            offers={offers}
+            pickup={pickup}
+            service={service}
+            select={(index) => {
+              select(index);
+              search("");
+            }}
+            inspect={(id) => {
+              prefer(id);
+              show("estimate");
+            }}
+            names={names}
+          />
           <section className="safety">
             <TriangleAlert />
             <div>
@@ -414,6 +334,10 @@ export default function App() {
           <Wrench />
           Services
         </a>
+        <button onClick={emergency} className="quickSOS">
+          <LifeBuoy />
+          SOS
+        </button>
         <button onClick={() => show("orders")}>
           <ReceiptText />
           Bookings

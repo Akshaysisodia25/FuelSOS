@@ -1,184 +1,389 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { services } from "./catalog.js";
 import { places } from "./places.js";
-export function Booking({ state, act, initial, pickup, preferred, timing }) {
-  const [service, select] = useState(Number.isInteger(initial) ? initial : 0);
-  const [mode, when] = useState(service === 8 ? "Scheduled" : timing);
-  const [unit, measure] = useState("L");
-  const [trip, setTrip] = useState();
-  const revision = useRef(0);
-  if (!state.vehicles.length)
-    return <p>Add a vehicle to compare nearby help.</p>;
-  return (
-    <>
-      <h3>Request assistance</h3>
-      <p>{services[service][1]}</p>
-      <form
-        onChange={() => {
-          revision.current++;
-          setTrip(null);
-        }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const fields = Object.fromEntries(new FormData(e.target));
-          const input = {
-            ...fields,
-            service,
-            mode,
-            location: +fields.location,
-            vehicle: +fields.vehicle,
-            unit,
-            amount: +fields.amount,
-            time: Date.parse(fields.time + "+05:30"),
-            key: crypto.randomUUID(),
-          };
-          setTrip(null);
-          const current = ++revision.current;
-          act("search", input).then((result) => {
-            if (result?.match && revision.current === current) {
-              setTrip(input);
-              requestAnimationFrame(() =>
-                document
-                  .getElementById("quotes")
-                  ?.scrollIntoView({ block: "start" }),
-              );
+import { Tracking } from "./Discovery.jsx";
+import { ServiceArt } from "./Artwork.jsx";
+const stages = [
+  "Service",
+  "Vehicle",
+  "Pickup",
+  "Provider",
+  "Review",
+  "Confirmation",
+];
+export function Booking({
+  state,
+  act,
+  initial,
+  pickup,
+  preferred,
+  timing,
+  busy,
+  track,
+}) {
+  const [step, advance] = useState(0);
+  const [trip, update] = useState(() => ({
+    service: initial,
+    location: pickup,
+    mode: initial === 8 ? "Scheduled" : timing,
+    vehicle: state.vehicles[0]?.id || 0,
+    unit: "L",
+    amount: 1,
+    fuel: "Petrol",
+  }));
+  const [newVehicle, describe] = useState("");
+  const [appointment, schedule] = useState("");
+  const [match, setMatch] = useState();
+  const [chosen, choose] = useState(preferred);
+  const heading = useRef();
+  const offer = match?.offers.find((o) => o.id === chosen);
+  const { service, vehicle, location, mode, fuel, amount, unit } = trip;
+  const max = unit === "L" ? 20 : 2000;
+  const change = (values) => update((previous) => ({ ...previous, ...values }));
+  useEffect(() => {
+    heading.current.focus({ preventScroll: true });
+    heading.current.closest("dialog")?.scrollTo(0, 0);
+  }, [step]);
+  async function next(e) {
+    e.preventDefault();
+    if (busy) return;
+    if (step === 1 && !vehicle) {
+      const added = await act("vehicle", { name: newVehicle });
+      if (!added) return;
+      change({ vehicle: added.vehicles.at(-1).id });
+      describe("");
+    }
+    if (step === 2) {
+      const input = {
+        ...trip,
+        time: mode === "Scheduled" ? Date.parse(appointment + "+05:30") : null,
+        key: crypto.randomUUID(),
+      };
+      const reply = await act("search", input);
+      if (!reply?.match) return;
+      update(input);
+      setMatch(reply.match);
+      choose(
+        reply.match.offers.find((o) => o.id === chosen)?.id ??
+          reply.match.offers[0]?.id,
+      );
+    }
+    if (step === 4) {
+      const booked = await act("book", {
+        ...trip,
+        provider: chosen,
+        total: offer.total,
+      });
+      if (!booked) return;
+    }
+    advance(step + 1);
+  }
+  function choices(field, options) {
+    return (
+      <div className="options">
+        {options.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={trip[field] === value}
+            onClick={() =>
+              change({
+                [field]: value,
+                ...(field === "unit"
+                  ? { amount: value === "L" ? 1 : 100 }
+                  : {}),
+              })
             }
-          });
-        }}
+          >
+            {value === "Urgent"
+              ? "Emergency"
+              : value === "L"
+                ? "Litres"
+                : value === "₹"
+                  ? "Rupees"
+                  : value}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="wizard">
+      <div
+        className="meter"
+        aria-label={"Step " + (step + 1) + " of " + stages.length}
+        role="img"
       >
-        <label>
-          Vehicle
-          <select name="vehicle">
-            {state.vehicles.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Pickup in Yamunanagar
-          <select name="location" defaultValue={pickup}>
-            {places.map(([name], i) => (
-              <option key={name} value={i}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Service
-          <select
-            value={service}
-            onChange={(e) => {
-              select(+e.target.value);
-              if (+e.target.value === 8) when("Scheduled");
-            }}
-          >
-            {services.map(([name], i) => (
-              <option key={name} value={i}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {service === 7 && (
-          <p>Injured or in danger? Call 112 first. Simulated recovery only.</p>
-        )}
-        {service === 0 && (
-          <>
-            <label>
-              Fuel
-              <select name="fuel">
-                <option>Petrol</option>
-                <option>Diesel</option>
-              </select>
-            </label>
-            <label>
-              Quantity unit
-              <select value={unit} onChange={(e) => measure(e.target.value)}>
-                <option value="L">Litres</option>
-                <option value="₹">Rupees</option>
-              </select>
-            </label>
-            <label>
-              Amount
-              <select name="amount">
-                {(unit === "L"
-                  ? [1, 2, 5, 10, 20]
-                  : [100, 200, 500, 1000, 2000]
-                ).map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-          </>
-        )}
-        <label>
-          Timing
-          <select
-            value={mode}
-            disabled={service === 8}
-            onChange={(e) => when(e.target.value)}
-          >
-            <option>Standard</option>
-            <option value="Urgent">Emergency</option>
-            <option>Scheduled</option>
-          </select>
-        </label>
-        {mode === "Scheduled" && (
-          <label>
-            Appointment (IST)
-            <input required type="datetime-local" name="time" />
-          </label>
-        )}
-        <button className="primary">Compare providers</button>
-      </form>
-      {trip && state.match && (
-        <>
-          <p id="quotes">
-            Estimated distance · searched {state.match.radius} km
-          </p>
-          {!state.match.offers.length && (
-            <p>
-              No verified providers available. Try another service or check
-              later.
-            </p>
-          )}
-          {preferred && !state.match.offers.some((o) => o.id === preferred) && (
-            <p>
-              The sample provider is unavailable. Choose from the current offers
-              below.
-            </p>
-          )}
-          {state.match.offers.map((o, i) => (
-            <article key={o.id}>
-              {o.id === preferred ? (
-                <small>Your selection</small>
-              ) : (
-                !i && <small>Recommended</small>
+        {stages.map((name, i) => (
+          <i className={i <= step ? "filled" : ""} key={name} />
+        ))}
+      </div>
+      <h3 tabIndex={-1} ref={heading}>
+        {step === 5
+          ? "Simulation confirmed"
+          : step + 1 + " / 6 · " + stages[step]}
+      </h3>
+      <form key={step} onSubmit={next}>
+        <fieldset disabled={busy}>
+          {step === 0 && (
+            <>
+              <div className="serviceChoice">
+                <ServiceArt index={service} />
+                <label>
+                  Choose service
+                  <select
+                    value={service}
+                    onChange={(e) => {
+                      const index = +e.target.value;
+                      change({
+                        service: index,
+                        mode: index === 8 ? "Scheduled" : mode,
+                      });
+                      choose(null);
+                    }}
+                  >
+                    {services.map(([name], i) => (
+                      <option key={name} value={i}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p>{services[service][1]}</p>
+              {service === 7 && (
+                <strong>Injured or in danger? Call 112 first.</strong>
               )}
-              <h3>{o.name}</h3>
+              {service === 0 && (
+                <>
+                  {choices("fuel", ["Petrol", "Diesel"])}
+                  {choices("unit", ["L", "₹"])}
+                  <div className="counter">
+                    <button
+                      type="button"
+                      aria-label="Decrease amount"
+                      disabled={amount <= 1}
+                      onClick={() =>
+                        change({
+                          amount: Math.max(1, amount - (unit === "L" ? 1 : 50)),
+                        })
+                      }
+                    >
+                      <Minus />
+                    </button>
+                    <label>
+                      {unit === "₹" ? "₹" : ""}
+                      <input
+                        aria-label="Fuel amount"
+                        type="number"
+                        min="1"
+                        max={max}
+                        required
+                        value={amount}
+                        onChange={(e) =>
+                          change({
+                            amount:
+                              e.target.value === "" ? "" : +e.target.value,
+                          })
+                        }
+                      />
+                      {unit === "L" ? "L" : ""}
+                    </label>
+                    <button
+                      type="button"
+                      aria-label="Increase amount"
+                      disabled={amount >= max}
+                      onClick={() =>
+                        change({
+                          amount: Math.min(
+                            max,
+                            Number(amount) + (unit === "L" ? 1 : 50),
+                          ),
+                        })
+                      }
+                    >
+                      <Plus />
+                    </button>
+                  </div>
+                  {choices(
+                    "amount",
+                    unit === "L" ? [1, 2, 5, 10] : [100, 200, 500, 1000],
+                  )}
+                  <p>
+                    {fuel} · ₹{fuel === "Petrol" ? 95 : 88}/L · simulated
+                  </p>
+                </>
+              )}
+              {service !== 8 &&
+                choices("mode", ["Standard", "Urgent", "Scheduled"])}
+              {mode === "Scheduled" && (
+                <label>
+                  Appointment (IST)
+                  <input
+                    type="datetime-local"
+                    required
+                    value={appointment}
+                    onChange={(e) => schedule(e.target.value)}
+                  />
+                </label>
+              )}
+            </>
+          )}
+          {step === 1 && (
+            <>
+              {state.vehicles.length > 0 && (
+                <label>
+                  Select vehicle
+                  <select
+                    value={vehicle}
+                    onChange={(e) => change({ vehicle: +e.target.value })}
+                  >
+                    {state.vehicles.map((v) => (
+                      <option value={v.id} key={v.id}>
+                        {v.name}
+                      </option>
+                    ))}
+                    <option value="0">Add another vehicle</option>
+                  </select>
+                </label>
+              )}
+              {!vehicle && (
+                <label>
+                  Add your vehicle
+                  <input
+                    value={newVehicle}
+                    onChange={(e) => describe(e.target.value)}
+                    placeholder="e.g. Honda Activa"
+                    required
+                    maxLength={80}
+                    pattern=".*\S.*"
+                  />
+                </label>
+              )}
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <p>Confirm your simulated pickup in Yamunanagar.</p>
+              {places.map(([name], i) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="place"
+                  aria-pressed={location === i}
+                  onClick={() => change({ location: i })}
+                >
+                  {name}
+                  {location === i && <Check />}
+                </button>
+              ))}
+            </>
+          )}
+          {step === 3 && (
+            <>
               <p>
-                {o.km} km · {o.eta} min · Available
+                {places[location][0]} · {match.radius} km search radius
               </p>
+              {!match.offers.length && (
+                <p>No available providers. Change the pickup or service.</p>
+              )}
+              {match.offers.map((o, i) => (
+                <button
+                  className="quote"
+                  key={o.id}
+                  type="button"
+                  aria-pressed={chosen === o.id}
+                  onClick={() => choose(o.id)}
+                >
+                  <span>
+                    {o.name}
+                    <small>
+                      {i === 0 ? "Recommended · " : ""}
+                      {o.km} km · {o.eta} min
+                    </small>
+                  </span>
+                  <strong>₹{o.total}</strong>
+                </button>
+              ))}
+            </>
+          )}
+          {step === 4 && (
+            <>
+              <h3>{offer.name}</h3>
               <p>
-                Base ₹{o.base} + distance ₹{o.distance}
-                {o.materials > 0 && " + fuel ₹" + o.materials}
+                {services[service][0]} ·{" "}
+                {state.vehicles.find((v) => v.id === vehicle)?.name} ·{" "}
+                {places[location][0]}
+                <br />
+                {mode === "Scheduled"
+                  ? appointment.replace("T", " ") + " IST"
+                  : mode}
               </p>
-              <button
-                className="primary"
-                onClick={() =>
-                  act("book", { ...trip, provider: o.id, total: o.total })
-                }
-              >
-                Confirm & simulate ₹{o.total} payment
+              <div className="row">
+                Service fee<strong>₹{offer.base}</strong>
+              </div>
+              <div className="row">
+                Travel · {offer.km} km<strong>₹{offer.distance}</strong>
+              </div>
+              {service === 0 && (
+                <div className="row">
+                  {fuel} · {unit === "L" ? amount + " L" : "₹" + amount}
+                  <strong>₹{offer.materials}</strong>
+                </div>
+              )}
+              <div className="row">
+                Total<strong>₹{offer.total}</strong>
+              </div>
+              <p>Simulated payment only. No money will be charged.</p>
+            </>
+          )}
+          {step === 5 ? (
+            <div className="success">
+              <CheckCircle2 />
+              <h3>{services[service][0]}</h3>
+              <p>
+                {offer.name} · {places[location][0]} · ₹{offer.total}
+              </p>
+              <button className="primary" type="button" onClick={track}>
+                View booking <ArrowRight />
               </button>
-            </article>
-          ))}
-        </>
-      )}
-    </>
+            </div>
+          ) : (
+            <div className="actions">
+              {step > 0 && (
+                <button
+                  type="button"
+                  aria-label="Previous step"
+                  onClick={() => advance(step - 1)}
+                >
+                  <ArrowLeft />
+                </button>
+              )}
+              <button className="primary" disabled={step === 3 && !offer}>
+                {busy
+                  ? "Please wait…"
+                  : [
+                      "Choose vehicle",
+                      "Confirm pickup",
+                      "Find providers",
+                      "Review price",
+                      "Confirm simulated booking",
+                    ][step]}
+                <ArrowRight />
+              </button>
+            </div>
+          )}
+        </fieldset>
+      </form>
+    </div>
   );
 }
 function invoice(job) {
@@ -223,6 +428,7 @@ export function Orders({ state, act }) {
           simulated earnings
         </p>
       )}
+      {!state.jobs.length && <p>No bookings yet.</p>}
       {state.jobs.map((job) => {
         const move = (next, extra = {}) =>
           act("transition", { id: job.id, next, ...extra });
@@ -252,17 +458,7 @@ export function Orders({ state, act }) {
               {job.offer.name} · ₹{job.offer.total} · {job.payment}
             </p>
             {job.partnerName && <p>Partner · {job.partnerName}</p>}
-            {job.position && (
-              <>
-                <progress
-                  max={job.offer.eta}
-                  value={job.offer.eta - job.minutes}
-                />
-                <p>
-                  Simulated GPS · {job.position.join(", ")} · {job.minutes} min
-                </p>
-              </>
-            )}
+            {active && Number.isInteger(job.origin) && <Tracking job={job} />}
             {customer && (
               <>
                 {job.code && <h3>Completion OTP · {job.code}</h3>}
