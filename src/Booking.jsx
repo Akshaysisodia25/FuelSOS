@@ -1,3 +1,4 @@
+import { Pickup, MapsLink } from "./Google.jsx";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowLeft,
@@ -8,7 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 import { services } from "./catalog.js";
-import { places } from "./places.js";
+import { places, pickupPlace } from "./places.js";
 import { Tracking } from "./Discovery.jsx";
 import { ServiceArt } from "./Artwork.jsx";
 const stages = [
@@ -24,15 +25,18 @@ export function Booking({
   act,
   initial,
   pickup,
+  point,
   preferred,
   timing,
   busy,
   track,
 }) {
   const [step, advance] = useState(0);
+  const [unconfirmed, pendingPickup] = useState(false);
   const [trip, update] = useState(() => ({
     service: initial,
     location: pickup,
+    point,
     mode: initial === 8 ? "Scheduled" : timing,
     vehicle: state.vehicles[0]?.id || 0,
     unit: "L",
@@ -54,7 +58,7 @@ export function Booking({
   }, [step]);
   async function next(e) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || (step === 2 && unconfirmed)) return;
     if (step === 1 && !vehicle) {
       const added = await act("vehicle", { name: newVehicle });
       if (!added) return;
@@ -273,24 +277,18 @@ export function Booking({
           {step === 2 && (
             <>
               <p>Confirm your simulated pickup in Yamunanagar.</p>
-              {places.map(([name], i) => (
-                <button
-                  key={name}
-                  type="button"
-                  className="place"
-                  aria-pressed={location === i}
-                  onClick={() => change({ location: i })}
-                >
-                  {name}
-                  {location === i && <Check />}
-                </button>
-              ))}
+              <Pickup
+                location={location}
+                point={trip.point}
+                onPending={pendingPickup}
+                onPick={(location, point) => change({ location, point })}
+              />
             </>
           )}
           {step === 3 && (
             <>
               <p>
-                {places[location][0]} · {match.radius} km search radius
+                {pickupPlace(trip)[0]} · {match.radius} km search radius
               </p>
               {!match.offers.length && (
                 <p>No available providers. Change the pickup or service.</p>
@@ -321,7 +319,7 @@ export function Booking({
               <p>
                 {services[service][0]} ·{" "}
                 {state.vehicles.find((v) => v.id === vehicle)?.name} ·{" "}
-                {places[location][0]}
+                {pickupPlace(trip)[0]}
                 <br />
                 {mode === "Scheduled"
                   ? appointment.replace("T", " ") + " IST"
@@ -350,7 +348,7 @@ export function Booking({
               <CheckCircle2 />
               <h3>{services[service][0]}</h3>
               <p>
-                {offer.name} · {places[location][0]} · ₹{offer.total}
+                {offer.name} · {pickupPlace(trip)[0]} · ₹{offer.total}
               </p>
               <button className="primary" type="button" onClick={track}>
                 View booking <ArrowRight />
@@ -367,7 +365,10 @@ export function Booking({
                   <ArrowLeft />
                 </button>
               )}
-              <button className="primary" disabled={step === 3 && !offer}>
+              <button
+                className="primary"
+                disabled={(step === 2 && unconfirmed) || (step === 3 && !offer)}
+              >
                 {busy
                   ? "Please wait…"
                   : [
@@ -442,7 +443,8 @@ export function Orders({ state, act }) {
             </small>
             <h3>{services[job.service][0]}</h3>
             <p>
-              {job.vehicle} · {job.mode} · {places[job.location][0]}
+              {job.vehicle} · {job.mode} · {pickupPlace(job)[0]}{" "}
+              <MapsLink place={pickupPlace(job)} />
               <br />
               {new Date(job.time).toLocaleString("en-IN", {
                 timeZone: "Asia/Kolkata",
@@ -556,8 +558,8 @@ export function Orders({ state, act }) {
               active && (
                 <>
                   <p>
-                    {places[job.origin][0]} → {places[job.location][0]} ·{" "}
-                    {places[job.location].slice(1).join(", ")}
+                    {places[job.origin][0]} → {pickupPlace(job)[0]} ·{" "}
+                    {pickupPlace(job).slice(1).join(", ")}
                   </p>
                   {job.state === "assigned" && (
                     <button onClick={() => move("travelling")}>

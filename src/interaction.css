@@ -828,3 +828,55 @@ h1 span {
     padding: 12px;
   }
 }
+.geoInput,
+.geoSummary,
+.mapsLink,
+.googleLogin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.geoInput input {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+}
+.geoInput button {
+  background: #fff0e5;
+  color: #983806;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.geoSummary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.mapsLink {
+  color: #a33d04;
+  font-weight: 600;
+  font-size: 14px;
+  width: fit-content;
+}
+.geoMap {
+  height: 210px;
+  margin: 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fafaf8;
+}
+.geoMap button {
+  width: auto;
+  margin: 0;
+}
+.googleLogin {
+  flex-direction: column;
+  margin: 14px 0;
+}
+.googleNote {
+  display: block;
+  color: #666;
+  margin: 12px 0;
+}

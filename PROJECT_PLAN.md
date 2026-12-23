@@ -91,3 +91,6 @@ The current design replaces the earlier cinematic direction. Prioritize immediat
 ## Interactive marketplace V3
 
 Use compressed original illustrations and short interaction-triggered animations. Respect reduced motion and expose the pickup marker as a keyboard control. Keep the server authoritative for eligibility and prices. Public discovery plots the existing demo locations with schematic streets, linked cards and sorting. The customer wizard keeps the current vehicle, appointment and selection in component state. A fresh search creates the booking key. The final review submits the server offer and retains that key for retries. Tracking interpolates a schematic route over the simulated journey, with server status, ETA and coordinates in the expandable route details.
+
+### Google integration decision
+Keep existing SQLite sessions and add a subject-to-user identity table. Use browser Google Identity Services with server verification and no delegated Google API permissions. Preserve numeric areas and store optional validated pickup coordinates in job details. Complete live validation after Google Cloud provisioning.

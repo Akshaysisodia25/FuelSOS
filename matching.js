@@ -1,7 +1,7 @@
-import { places } from "./src/places.js";
+import { places, pickupPlace } from "./src/places.js";
 import { estimate } from "./src/catalog.js";
 export function rank(providers, trip, radii = [2, 5, 10, 20]) {
-  const [, lat, lon] = places[trip.location];
+  const [, lat, lon] = pickupPlace(trip);
   const options = [];
   for (const provider of providers) {
     const { profile, approved, enabled, rating, reliability, id } = provider;

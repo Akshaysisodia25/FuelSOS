@@ -1,3 +1,4 @@
+import { googleConfig, issueNonce, verifyGoogle } from "./google.js";
 import { operations } from "./operations.js";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -21,6 +22,7 @@ export function createAPI(file = "fuel.sqlite") {
   db.exec(`
  PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE,secret TEXT,role TEXT,enabled INTEGER DEFAULT 1,approved INTEGER,profile TEXT DEFAULT '{}');
+ CREATE TABLE IF NOT EXISTS google_identities(subject TEXT PRIMARY KEY,owner INTEGER UNIQUE REFERENCES users(id) ON DELETE CASCADE);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,owner INTEGER,expires INTEGER);
  CREATE TABLE IF NOT EXISTS vehicles(id INTEGER PRIMARY KEY,owner INTEGER,name TEXT);
  CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,owner INTEGER,provider INTEGER,partner INTEGER,state TEXT,details TEXT,code TEXT,attempts INTEGER DEFAULT 0,request TEXT, UNIQUE(owner,request));
@@ -30,8 +32,76 @@ export function createAPI(file = "fuel.sqlite") {
   const get = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
-  function command(action, data, token) {
+  function signIn(account, token, now) {
+    requireValid(account?.enabled, "Account unavailable", 403);
+    const session = randomBytes(32).toString("hex");
+    run("DELETE FROM sessions WHERE expires<=? OR token=?", now, digest(token));
+    run(
+      "INSERT INTO sessions VALUES(?,?,?)",
+      digest(session),
+      account.id,
+      now + 86400000,
+    );
+    return { session };
+  }
+  function command(action, data, token, identity) {
     const now = Date.now();
+    if (action === "google") {
+      requireValid(identity, "Invalid Google sign-in", 401);
+      const { subject, email } = identity;
+      let account = get(
+        "SELECT users.* FROM users JOIN google_identities ON users.id=owner WHERE subject=?",
+        subject,
+      );
+      const current = get(
+        "SELECT users.* FROM users JOIN sessions ON users.id=owner WHERE token=? AND expires>? AND enabled=1",
+        digest(token),
+        now,
+      );
+      if (data.link) {
+        requireValid(
+          current && current.email === email,
+          "Choose the Google account matching your signed-in email",
+          403,
+        );
+        requireValid(
+          !account || account.id === current.id,
+          "Google account already linked",
+          409,
+        );
+      }
+      if (!account) {
+        const existing = get("SELECT * FROM users WHERE email=?", email);
+        requireValid(
+          !existing || (data.link === true && existing.id === current?.id),
+          "Sign in with your password first, then link Google from your account.",
+          409,
+        );
+        if (existing) account = existing;
+        else {
+          const role = data.role ?? "customer";
+          requireValid(["customer", "provider", "partner"].includes(role));
+          run(
+            "INSERT INTO users(email,secret,role,approved) VALUES(?,NULL,?,?)",
+            email,
+            role,
+            Number(role === "customer"),
+          );
+          account = get("SELECT * FROM users WHERE email=?", email);
+        }
+        requireValid(
+          !get("SELECT owner FROM google_identities WHERE owner=?", account.id),
+          "Account already linked",
+          409,
+        );
+        run(
+          "INSERT INTO google_identities(subject,owner) VALUES(?,?)",
+          subject,
+          account.id,
+        );
+      }
+      return signIn(account, token, now);
+    }
     if (["register", "login"].includes(action)) {
       const email = label(data.email).toLowerCase();
       requireValid(
@@ -57,28 +127,17 @@ export function createAPI(file = "fuel.sqlite") {
         );
         account = get("SELECT * FROM users WHERE email=?", email);
       } else {
-        const [salt, hash] = account?.secret.split(":") || ["unknown", ""];
+        const [salt, hash] = account?.secret?.split(":") || ["unknown", ""];
         const candidate = scryptSync(data.password, salt, 64);
         requireValid(
           account?.enabled &&
+            hash.length === 128 &&
             timingSafeEqual(candidate, Buffer.from(hash, "hex")),
           "Invalid credentials",
           401,
         );
       }
-      const session = randomBytes(32).toString("hex");
-      run(
-        "DELETE FROM sessions WHERE expires<=? OR token=?",
-        now,
-        digest(token),
-      );
-      run(
-        "INSERT INTO sessions VALUES(?,?,?)",
-        digest(session),
-        account.id,
-        now + 86400000,
-      );
-      return { session };
+      return signIn(account, token, now);
     }
     if (action === "logout") {
       run("DELETE FROM sessions WHERE token=?", digest(token));
@@ -91,6 +150,9 @@ export function createAPI(file = "fuel.sqlite") {
     );
     requireValid(user, "Sign in to continue", 401);
     user.profile = JSON.parse(user.profile);
+    user.googleLinked = Boolean(
+      get("SELECT owner FROM google_identities WHERE owner=?", user.id),
+    );
     const { id, role } = user;
     const allow = (...roles) =>
       requireValid(roles.includes(role), "Access denied", 403);
@@ -118,10 +180,10 @@ export function createAPI(file = "fuel.sqlite") {
     result.vehicles = all("SELECT id,name FROM vehicles WHERE owner=?", id);
     return result;
   }
-  function execute(action, data = {}, token = "") {
+  function execute(action, data = {}, token = "", identity) {
     db.exec("BEGIN IMMEDIATE");
     try {
-      const output = command(action, data, token);
+      const output = command(action, data, token, identity);
       db.exec("COMMIT");
       return output;
     } catch (error) {
@@ -150,12 +212,14 @@ export async function serve(req, res, action, database) {
       403,
     );
     requireValid(
-      req.headers.origin === "http://127.0.0.1:4173" ||
-        req.headers.origin === "http://localhost:4173",
+      req.headers.origin ===
+        "http://127.0.0.1:" + (req.socket.localPort ?? 4173) ||
+        req.headers.origin ===
+          "http://localhost:" + (req.socket.localPort ?? 4173),
       "Invalid origin",
       403,
     );
-    if (["login", "register"].includes(action)) {
+    if (["login", "register", "google", "google/nonce"].includes(action)) {
       const key = req.socket.remoteAddress;
       const recent = (attempts.get(key) || []).filter(
         (time) => Date.now() - time < 60000,
@@ -171,10 +235,39 @@ export async function serve(req, res, action, database) {
     }
     const data = JSON.parse(raw);
     requireValid(data && typeof data === "object" && !Array.isArray(data));
+    if (action === "google/nonce") {
+      requireValid(
+        googleConfig().clientId,
+        "Google sign-in is unavailable",
+        503,
+      );
+      return send(200, { nonce: issueNonce(res) });
+    }
+    let identity;
+    if (action === "google") {
+      try {
+        identity = await verifyGoogle(
+          data.credential,
+          req.headers.cookie,
+          googleConfig().clientId,
+        );
+      } catch {
+        requireValid(
+          false,
+          "Google sign-in failed or expired. Try again.",
+          401,
+        );
+      }
+    }
     const instance = database ?? (api ??= createAPI());
     const token =
       req.headers.cookie?.match(/(?:^|; *)fuel=([a-f0-9]{64})/)?.[1] || "";
-    const { session, ...result } = instance.execute(action, data, token);
+    const { session, ...result } = instance.execute(
+      action,
+      data,
+      token,
+      identity,
+    );
     if (session !== undefined)
       res.setHeader(
         "Set-Cookie",

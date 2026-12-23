@@ -26,3 +26,8 @@ The existing local server was reachable on 127.0.0.1:4173. Inspected at desktop 
 ## V3 interactive marketplace
 
 Added custom automotive artwork, service interactions, linked provider-map and list controls, six-step checkout, price review, confirmation and tracking. No API, database schema or server business logic changes. Inspected desktop, tablet and mobile in the local browser. Adjusted mobile headline wrapping, map label clearance and tablet price alignment. The existing local server accepted a temporary test registration and vehicle but returned an empty result at two pickups. Signed out and removed the isolated test records. Verified all six checkout screens and tracking separately with isolated SQLite response fixtures generated from the current implementation. Rebuilt to remove the test page. Eleven tests and the production build passed.
+
+## Location and Google identity
+- Added optional Google Maps selection and geocoding, GPS and manual points, Maps links and precise simulated pickup pricing.
+- Added Google Identity Services with server verification and explicit account linking. No Google credentials in this workspace. Live Google testing is pending console sign-in and setup.
+- Local build and 14 tests passed. Browser check on port 4174 confirmed a sample coordinate updated the Maps URL and nearest quote from ₹203 to ₹208. Password sign-in stays available without Google.

@@ -28,3 +28,13 @@ Keep fuel.sqlite private. Stop the server before copying the database for backup
 The marketplace uses a compact pickup selector, service search, nine illustrated categories and linked map/list views. The public markers use simulated coordinates on a schematic street map. Select a provider to see a sample estimate. The authenticated comparison uses the current server response. The roadside scene, nine service illustrations and three simulated provider images were generated for FuelSOS with ImageGen and compressed as WebP. Lucide React provides the icons (ISC and MIT). The standalone preview embeds the images and scripts.
 
 See PROJECT_PLAN.md and PROGRESS.md for contracts and verification.
+
+## Google integrations for local development
+
+Run npm run build and FUELSOS_PORT=4174 npm start. Open http://127.0.0.1:4174. The standalone file preview cannot authenticate.
+
+In Google Auth Platform configure a web client with the exact JavaScript origin http://127.0.0.1:4174 and add http://localhost:4174 if used. Configure branding and test users as needed. Enable Maps JavaScript API and Geocoding API for address lookup in a billing-enabled Maps project. Restrict the browser key to these APIs and the local website origins with /* paths. Set quotas before use. Use separate credentials for deployment.
+
+Set GOOGLE_CLIENT_ID and GOOGLE_MAPS_API_KEY in the ignored project .env and reload. Both are browser-visible identifiers. Never add an OAuth secret. GET /api/google/config exposes only these values. POST /api/google/nonce creates a short-lived browser challenge. POST /api/google accepts credential, role and link. Google Identity Services returns an ID token for sign-in only. The server verifies the Google signature, issuer, audience, expiration, verified email and single-use nonce. Existing password users must sign in first and link the matching account. Google subject identifies returning users. Challenges live in one server process.
+
+GPS requires permission. The pickup selector also accepts decimal coordinates within 18 km of Model Town. Maps links send the coordinates to Google when opened. Embedded maps and geocoding use Google when configured. Confirmed points are shared with the simulator for matching and retained in booking details visible to participating roles. Use sample coordinates when testing. Provider discovery and tracking remain schematic simulations. Neither Google routing nor actual dispatch is used.

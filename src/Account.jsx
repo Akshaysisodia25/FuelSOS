@@ -1,3 +1,4 @@
+import { GoogleLogin } from "./Google.jsx";
 import { services } from "./catalog.js";
 import { places } from "./places.js";
 import { Admin } from "./Admin.jsx";
@@ -17,11 +18,15 @@ export async function request(action, data = {}) {
 export default function Account({
   initial,
   pickup,
+  point,
   service,
   preferred,
   mode,
   onUser,
 }) {
+  const [role, setRole] = useState(
+    initial === "provider" ? "provider" : "customer",
+  );
   const [view, viewAs] = useState(initial);
   const [register, signUp] = useState(initial === "provider");
   const [state, setState] = useState();
@@ -34,7 +39,7 @@ export default function Account({
     try {
       let result = await request(action, data);
       if (action === "logout") result = null;
-      if (["register", "login"].includes(action))
+      if (["register", "login", "google"].includes(action))
         result = await request("state");
       setState(result);
       onUser(result?.user || null);
@@ -90,7 +95,7 @@ export default function Account({
           <h2>{register ? "Create an account" : "Sign in"}</h2>
           {initial === "book" && (
             <p>
-              {services[service][0]} · {places[pickup][0]}
+              {services[service][0]} · {(point ?? places[pickup])[0]}
               {service === 7 ? " · In danger? Call 112 first." : ""}
             </p>
           )}
@@ -107,7 +112,8 @@ export default function Account({
               New account type
               <select
                 name="role"
-                defaultValue={initial === "provider" ? "provider" : "customer"}
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
               >
                 <option value="customer">Motorist</option>
                 <option value="provider">Service provider</option>
@@ -115,6 +121,12 @@ export default function Account({
               </select>
             </label>
           )}
+          <GoogleLogin
+            act={act}
+            request={request}
+            busy={busy}
+            role={register ? role : "customer"}
+          />
           <button className="primary" disabled={busy}>
             {register ? "Register" : "Sign in"}
           </button>
@@ -134,6 +146,9 @@ export default function Account({
             {state.user.role} · {state.user.email}
             <button onClick={() => act("logout")}>Sign out</button>
           </div>
+          {!state.user.googleLinked && (
+            <GoogleLogin act={act} request={request} busy={busy} link />
+          )}
           {["provider", "partner"].includes(state.user.role) && (
             <Staff state={state} act={act} />
           )}
@@ -192,6 +207,7 @@ export default function Account({
               )}
               {view === "book" && (
                 <Booking
+                  point={point}
                   state={state}
                   act={act}
                   initial={service}

@@ -1,5 +1,5 @@
 import { rank, demoOffers } from "./matching.js";
-import { places } from "./src/places.js";
+import { places, validPoint, nearest, pickupPlace } from "./src/places.js";
 import { services } from "./src/catalog.js";
 import { randomInt } from "node:crypto";
 export function jobs({
@@ -69,7 +69,13 @@ export function jobs({
       vehicle,
     );
     check(car, "Add or select your vehicle");
+    if (data.point != null)
+      check(
+        validPoint(data.point) && nearest(data.point) === location,
+        "Invalid pickup in Yamunanagar",
+      );
     const trip = {
+      ...(data.point ? { point: data.point } : {}),
       location,
       service,
       vehicle: car.name,
@@ -260,9 +266,7 @@ export function jobs({
             details.position = places[details.origin]
               .slice(1)
               .map((v, i) =>
-                (v + (places[details.location][i + 1] - v) * progress).toFixed(
-                  4,
-                ),
+                (v + (pickupPlace(details)[i + 1] - v) * progress).toFixed(4),
               );
             details.minutes = Math.ceil(details.offer.eta * (1 - progress));
           }

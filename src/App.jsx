@@ -1,3 +1,4 @@
+import { Pickup } from "./Google.jsx";
 import { useState, useRef, useEffect } from "react";
 import { Scene, ServiceArt } from "./Artwork.jsx";
 import { Discovery } from "./Discovery.jsx";
@@ -72,6 +73,7 @@ function Brand() {
   );
 }
 export default function App() {
+  const [point, setPoint] = useState(null);
   const [pickup, setPickup] = useState(0);
   const [service, select] = useState(0);
   const [panel, show] = useState(null);
@@ -84,10 +86,11 @@ export default function App() {
   const dialog = useRef();
   const input = useRef();
   const matches = results(query);
-  const area = places[pickup][0];
+  const area = (point ?? places[pickup])[0];
   const offers = demoOffers({
     service,
     location: pickup,
+    point,
     amount: 1,
     unit: "L",
     fuel: "Petrol",
@@ -263,6 +266,7 @@ export default function App() {
             </div>
           </section>
           <Discovery
+            point={point}
             offers={offers}
             pickup={pickup}
             service={service}
@@ -398,20 +402,15 @@ export default function App() {
           <>
             <h2>Choose your pickup</h2>
             <p>Yamunanagar, Haryana</p>
-            {places.map(([name], i) => (
-              <button
-                className="place"
-                key={name}
-                onClick={() => {
-                  setPickup(i);
-                  dialog.current.close();
-                }}
-              >
-                <MapPin />
-                {name}
-                {pickup === i && <Check />}
-              </button>
-            ))}
+            <Pickup
+              location={pickup}
+              point={point}
+              onPick={(i, pt) => {
+                setPickup(i);
+                setPoint(pt);
+                dialog.current.close();
+              }}
+            />
           </>
         ) : panel === "emergency" ? (
           <>
@@ -440,6 +439,7 @@ export default function App() {
             )
           ) : (
             <Account
+              point={point}
               initial={panel}
               pickup={pickup}
               service={service}

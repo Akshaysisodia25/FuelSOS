@@ -9,14 +9,14 @@ import {
   LocateFixed,
   Check,
 } from "lucide-react";
-import { places } from "./places.js";
+import { places, pickupPlace } from "./places.js";
 import { services } from "./catalog.js";
 
 export const imagePath = (name) =>
   globalThis.previewAssets?.[name] || "/" + name + ".webp";
 const title = (o) => o.name.replace("Demo · ", "");
-export function project(index) {
-  const [, lat, lon] = places[index];
+export function project(index, point) {
+  const [, lat, lon] = point ?? places[index];
   return [14 + (lon - 77.276) * 2650, 80 - (lat - 30.121) * 1270];
 }
 function Streets() {
@@ -68,8 +68,10 @@ function Streets() {
     </svg>
   );
 }
-export function LocalMap({ pickup, offers = [], active, onSelect }) {
-  const [x, y] = project(pickup);
+export function LocalMap({ point, pickup, offers = [], active, onSelect }) {
+  const [x, y] = project(pickup, point).map((v) =>
+    Math.min(91, Math.max(9, v)),
+  );
   const locate = ([a, b]) => ({ left: a + "%", top: b + "%" });
   return (
     <div className="localmap" aria-label="Simulated Yamunanagar map">
@@ -107,7 +109,15 @@ export function LocalMap({ pickup, offers = [], active, onSelect }) {
     </div>
   );
 }
-export function Discovery({ offers, pickup, service, select, inspect, names }) {
+export function Discovery({
+  point,
+  offers,
+  pickup,
+  service,
+  select,
+  inspect,
+  names,
+}) {
   const [map, setMap] = useState(false);
   const [sort, sortBy] = useState("Recommended");
   const [selected, highlight] = useState(null);
@@ -178,6 +188,7 @@ export function Discovery({ offers, pickup, service, select, inspect, names }) {
       <div className={map ? "mapLayout" : ""}>
         {map && (
           <LocalMap
+            point={point}
             pickup={pickup}
             offers={ranked}
             active={active.id}
@@ -289,7 +300,7 @@ export function Tracking({ job }) {
       </button>
       {details && (
         <p>
-          {places[job.origin][0]} → {places[job.location][0]}
+          {places[job.origin][0]} → {pickupPlace(job)[0]}
           {job.position && " · " + job.position.join(", ")}
         </p>
       )}
