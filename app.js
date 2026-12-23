@@ -24,7 +24,7 @@ export async function handle(req, res) {
     return res
       .writeHead(200, { "Content-Type": "application/json" })
       .end(JSON.stringify({ simulation: true }));
-  const file = path === "/" ? "/index.html" : path;
+  const file = path === "/" || path === "/preview.html" ? "/index.html" : path;
   const type = types[file.split(".").pop()];
   if (!type || !/^\/[\w-]+\.(html|css|js|webp)$/.test(file))
     return res.writeHead(404).end();

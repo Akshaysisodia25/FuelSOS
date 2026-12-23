@@ -1,3 +1,4 @@
+import { manage } from "./admin.js";
 import { jobs } from "./jobs.js";
 import { places } from "./src/places.js";
 import { services } from "./src/catalog.js";
@@ -16,6 +17,9 @@ export function operations({
 }) {
   const { role, id } = user;
   const staff = ["partner", "provider"].includes(role);
+  if (["manage", "resolve"].includes(action)) allow("admin");
+  if (role === "admin")
+    manage({ get, all, run, user, action, data, result, check, label, now });
   if (action === "profile") {
     allow("provider", "partner");
     const profile = {

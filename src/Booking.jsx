@@ -183,7 +183,7 @@ export function Orders({ state, act }) {
   return (
     <section>
       <h3>Service history · {state.jobs.length}</h3>
-      {!customer && (
+      {(provider || partner) && (
         <p>
           {completed.length} completed · ₹
           {completed.reduce(
@@ -327,36 +327,42 @@ export function Orders({ state, act }) {
                   ))}
               </>
             )}
-            {partner && active && (
-              <>
-                <p>
-                  {places[job.origin][0]} → {places[job.location][0]} ·{" "}
-                  {places[job.location].slice(1).join(", ")}
-                </p>
-                {job.state === "assigned" && (
-                  <button onClick={() => move("travelling")}>
-                    Start simulated route
-                  </button>
-                )}
-                {job.state === "travelling" && (
-                  <button onClick={() => move("arrived")}>Mark arrived</button>
-                )}
-                {job.state === "arrived" && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      move("completed", { code: e.target.elements.otp.value });
-                    }}
-                  >
-                    <label>
-                      Customer OTP
-                      <input name="otp" pattern="[0-9]{6}" required />
-                    </label>
-                    <button>Complete service</button>
-                  </form>
-                )}
-              </>
-            )}
+            {(partner ||
+              (customer && job.offer.id < 0 && job.state === "arrived")) &&
+              active && (
+                <>
+                  <p>
+                    {places[job.origin][0]} → {places[job.location][0]} ·{" "}
+                    {places[job.location].slice(1).join(", ")}
+                  </p>
+                  {job.state === "assigned" && (
+                    <button onClick={() => move("travelling")}>
+                      Start simulated route
+                    </button>
+                  )}
+                  {job.state === "travelling" && (
+                    <button onClick={() => move("arrived")}>
+                      Mark arrived
+                    </button>
+                  )}
+                  {job.state === "arrived" && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        move("completed", {
+                          code: e.target.elements.otp.value,
+                        });
+                      }}
+                    >
+                      <label>
+                        Customer OTP
+                        <input name="otp" pattern="[0-9]{6}" required />
+                      </label>
+                      <button>Complete service</button>
+                    </form>
+                  )}
+                </>
+              )}
           </article>
         );
       })}

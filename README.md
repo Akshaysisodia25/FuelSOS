@@ -1,15 +1,30 @@
 # FuelSOS
 
-Yamunanagar roadside assistance simulation. All data used in the public experience is illustrative. No real dispatch or payment.
+A local simulation of roadside assistance in Yamunanagar. All providers, pickup coordinates, vehicle movement, prices, dispatches, codes and payment records are illustrative. No external dispatch, SMS, fuel sale or payment gateway is connected.
 
-Use Node 24+ and npm. Run npm install, npm test, npm run build and npm start. Open http://127.0.0.1:4173. Rebuild after source edits.
+## Run on macOS
 
-See PROJECT_PLAN.md for requirements, design and delivery gates. PROGRESS.md records verification.
+Use Node 24+ with npm. Dependencies are already installed in the current workspace. On a fresh checkout run npm install.
 
-## Visual assets
+- npm run dev builds the application, serves http://127.0.0.1:4173 and rebuilds after changes in src or public. Refresh after changes and restart for backend edits.
+- npm test runs isolated SQLite, pricing, HTTP and React markup tests.
+- npm run build creates dist. npm start serves the existing build.
+- Open dist/preview.html directly for the public story and local estimates. Accounts and shared jobs require the HTTP server.
 
-Use original generated automotive photography compressed to WebP for cinematic backgrounds. Build original procedural vehicle meshes, buildings and road geometry in Three.js. Reuse geometry, limit pixel ratio, defer WebGL until near the viewport and provide static alternatives for reduced motion or unavailable graphics. Keep assets local.
+## Try the simulation
 
-The build also outputs dist/preview.html for standalone use from disk. The HTTP entry is / and uses separate lazy-loaded modules. Only the simulation health endpoint and static serving are implemented server-side. Preview requests and sample provider details use localStorage.
+Choose Get Assistance and register a Motorist account with fictional details and a unique password of 12–128 characters. Add a vehicle and compare offers. When no matching business is available the server supplies three clearly marked Demo businesses. Select one to simulate payment. Keep My account open and check Service history. The simulated driver travels for one minute from the requested start time. Enter the displayed OTP to simulate handover, save the text invoice and leave a review. A separate request can be cancelled to test an immediate simulated refund.
 
-The hero road.webp is an original ImageGen scene compressed with cwebp. The map and vehicles are authored in src/scene.js using Three.js (MIT). Interface icons come from Lucide React (ISC and MIT).
+## Run all four roles
+
+Use separate browser profiles for simultaneous roles. Register a dedicated motorist account without vehicles or orders. From the project directory run node promote.js followed by that account's email as a single argument. Sign back in for admin access. Anyone with write access to the local database is trusted.
+
+Register a provider, enter a name, choose one service and enable availability. Verify the provider in admin. Register a partner, select the verified business and enable availability. Verify the partner. A motorist can now select that business. Accept the order, assign a partner when due, start the simulated route and mark arrival. Only the customer sees the completion code for the partner to enter. Five incorrect guesses or ten minutes lock the code. Cancel and rebook if locked. The admin can monitor activity, suspend users and resolve customer disputes.
+
+## Local operations
+
+Keep fuel.sqlite private. Stop the server before copying the database for backup or restoring it alongside the matching source revision. The local HTTP app enforces loopback origins. A hosted rollout requires HTTPS session settings, explicit hosted origins, validated migrations and restore tests, persistent throttling and browser QA. No hosted release has been made.
+
+The hero road.webp was created with ImageGen and compressed with cwebp. The city, vehicles and animated routes are original procedural geometry in src/scene.js using Three.js (MIT). Icons use Lucide React (ISC and MIT). The offline preview embeds the image and scripts. The HTTP build lazy-loads Three.js.
+
+See PROJECT_PLAN.md and PROGRESS.md for contracts and verification.

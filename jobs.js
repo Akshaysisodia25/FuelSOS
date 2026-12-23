@@ -16,6 +16,29 @@ export function jobs({
   now,
 }) {
   const { id, role } = user;
+  // Only synthetic businesses advance automatically. Refreshes catch up after a closed tab.
+  if (role === "customer") {
+    for (const job of all(
+      "SELECT * FROM jobs WHERE owner=? AND provider<0 AND state IN ('requested','travelling')",
+      id,
+    )) {
+      const info = JSON.parse(job.details);
+      if (info.time > now) continue;
+      info.origin = -job.provider - 1;
+      info.partnerName = "Simulated driver";
+      info.departed = info.time;
+      const arrived = now >= info.time + 60000;
+      if (arrived) info.expires = now + 600000;
+      if (arrived || job.state === "requested")
+        run(
+          "UPDATE jobs SET state=?,details=?,code=? WHERE id=?",
+          arrived ? "arrived" : "travelling",
+          JSON.stringify(info),
+          arrived ? String(randomInt(100000, 1000000)) : null,
+          job.id,
+        );
+    }
+  }
   if (["search", "book"].includes(action)) {
     allow("customer");
     const { location, service, vehicle, mode, amount, unit, fuel, time } = data;
@@ -62,7 +85,26 @@ export function jobs({
         ...p,
         profile: JSON.parse(p.profile),
       }));
-    const match = rank(providers, trip);
+    let match = rank(providers, trip);
+    if (!match.offers.length) {
+      const samples = ["North Garage", "City Roadside", "Highway Assist"].map(
+        (name, index) => ({
+          id: -1 - index,
+          enabled: true,
+          approved: true,
+          rating: 4.8 - index * 0.2,
+          reliability: 0.95 - index * 0.03,
+          profile: {
+            service,
+            available: true,
+            name: "Demo · " + name,
+            location: index,
+            rate: 18 - index * 3,
+          },
+        }),
+      );
+      match = rank(samples, trip);
+    }
     if (action === "search") result.match = match;
     else {
       const offer = match.offers.find((o) => o.id === data.provider);
@@ -92,7 +134,12 @@ export function jobs({
     const details = JSON.parse(job.details);
     const next = data.next;
     const current = job.state;
-    if (role === "customer") {
+    const demoCompletion =
+      role === "customer" &&
+      job.provider < 0 &&
+      job.owner === id &&
+      next === "completed";
+    if (role === "customer" && !demoCompletion) {
       check(job.owner === id, "Access denied", 403);
       check(
         next === "cancelled" &&
@@ -142,8 +189,10 @@ export function jobs({
           409,
         );
     } else {
-      allow("partner");
-      check(user.approved && job.partner === id, "Access denied", 403);
+      if (!demoCompletion) {
+        allow("partner");
+        check(user.approved && job.partner === id, "Access denied", 403);
+      }
       check(
         { assigned: "travelling", travelling: "arrived", arrived: "completed" }[
           current
@@ -165,27 +214,28 @@ export function jobs({
         if (data.code !== job.code) {
           run("UPDATE jobs SET attempts=attempts+1 WHERE id=?", job.id);
           result.notice = "Incorrect code";
-          return;
         }
       }
     }
-    if (["cancelled", "rejected"].includes(next))
-      details.payment = "simulated refund";
-    run(
-      "UPDATE jobs SET state=?,partner=?,details=?,code=? WHERE id=?",
-      next,
-      job.partner,
-      JSON.stringify(details),
-      next === "arrived" ? job.code : null,
-      job.id,
-    );
-    run(
-      "INSERT INTO audit(actor,action,target,created) VALUES(?,?,?,?)",
-      id,
-      next,
-      job.id,
-      now,
-    );
+    if (!result.notice) {
+      if (["cancelled", "rejected"].includes(next))
+        details.payment = "simulated refund";
+      run(
+        "UPDATE jobs SET state=?,partner=?,details=?,code=? WHERE id=?",
+        next,
+        job.partner,
+        JSON.stringify(details),
+        next === "arrived" ? job.code : null,
+        job.id,
+      );
+      run(
+        "INSERT INTO audit(actor,action,target,created) VALUES(?,?,?,?)",
+        id,
+        next,
+        job.id,
+        now,
+      );
+    }
   } else if (action === "review" || action === "dispute") {
     allow("customer");
     const job = get("SELECT * FROM jobs WHERE id=? AND owner=?", data.id, id);

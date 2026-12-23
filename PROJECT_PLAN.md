@@ -67,3 +67,19 @@ Hash passwords with salted scrypt, rotate opaque HttpOnly SameSite sessions, req
 10. Prepare HTTPS deployment, migrations, backup restore, smoke tests and rollback runbook.
 
 Run tests and production build at every gate. See PROGRESS.md for actual status.
+
+## Implemented local architecture
+
+The current pilot uses a single React entry and role-specific views in the account dialog. The server handles GET /api/health and JSON POST /api/{action}. Requests require an allowed loopback Origin and X-FuelSOS set to simulation. Register and login set a one-day HttpOnly cookie. Logout revokes the session. State returns the authenticated user and role-scoped vehicles, jobs, staff or admin data.
+
+|Action|Fields|
+|---|---|
+|register, login|email, password, registration role|
+|vehicle, remove|name to add or id to remove|
+|profile|name, location index, available, provider service index and rate or partner business ID|
+|search, book|vehicle ID, location index, service index, mode, optional time in epoch ms and fuel amount/unit/type. Book adds provider ID, total and UUID key|
+|transition|id, next, optional partner or code|
+|review, dispute, resolve|id, text, stars on review|
+|manage|id and verify, disable or enable operation|
+
+SQLite stores users, sessions, vehicles, jobs and audit. Job details hold the quote snapshot, payment state, timestamps and review. Immediate transactions serialize changes. Booking keys and a partial unique index protect against duplicate bookings and assignments. The local model uses whole rupees and recomputes quotes at confirmation. Three-second state polling supports a one-minute interpolated simulated journey. Demo records advance on customer refresh. Account-backed providers use manual acceptance and partner assignment. Dispatch uses approximate distances between five simulated points. Routing integration, SSE and the normalized schema above remain future targets.

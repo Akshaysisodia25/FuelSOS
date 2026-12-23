@@ -133,3 +133,110 @@ test("dispatch through OTP, review and refund", (t) => {
     "simulated refund",
   );
 });
+test("admin controls verification and session revocation", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "fuel-"));
+  const file = join(dir, "test.sqlite");
+  const api = createAPI(file);
+  const db = new DatabaseSync(file);
+  t.after(() => {
+    db.close();
+    api.close();
+    rmSync(dir, { recursive: true });
+  });
+  const admin = api.execute("register", credentials("ops")).session;
+  const shop = api.execute("register", credentials("shop", "provider")).session;
+  db.exec("UPDATE users SET role='admin' WHERE id=1");
+  api.execute(
+    "profile",
+    { name: "Demo", rate: 15, location: 1, service: 2 },
+    shop,
+  );
+  const data = { operation: "verify", id: 2 };
+  assert.throws(() => api.execute("manage", data, shop));
+  assert.equal(api.execute("manage", data, admin).accounts[1].approved, 1);
+  assert.equal(
+    api.execute("manage", { ...data, operation: "disable" }, admin).audit[0]
+      .action,
+    "disable",
+  );
+  assert.throws(() => api.execute("state", {}, shop));
+});
+test("isolated demo dispatch advances and validates customer simulation code", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 100000 });
+  const api = createAPI(":memory:");
+  t.after(api.close);
+  const session = api.execute("register", credentials("demo")).session;
+  const call = (action, data = {}) => api.execute(action, data, session);
+  call("vehicle", { name: "Bike" });
+  const trip = {
+    vehicle: 1,
+    service: 0,
+    mode: "Urgent",
+    location: 1,
+    amount: 2,
+    fuel: "Petrol",
+    unit: "L",
+  };
+  const offer = call("search", trip).match.offers[0];
+  assert.ok(offer.id < 0);
+  call("book", {
+    ...trip,
+    key: randomUUID(),
+    provider: offer.id,
+    total: offer.total,
+  });
+  assert.equal(call("state").jobs[0].state, "travelling");
+  t.mock.timers.tick(61000);
+  const code = call("state").jobs[0].code;
+  assert.match(code, /^[0-9]{6}$/);
+  const data = { id: 1, next: "completed", code };
+  assert.equal(call("transition", data).jobs[0].state, "completed");
+  assert.throws(() => call("transition", data));
+});
+import { serve } from "./api.js";
+import { Readable } from "node:stream";
+test("HTTP adapter sets private cookie, enforces origin and revokes access", async (t) => {
+  const db = createAPI(":memory:");
+  t.after(db.close);
+  async function post(
+    action,
+    data,
+    cookie = "",
+    origin = "http://127.0.0.1:4173",
+  ) {
+    const req = Readable.from([JSON.stringify(data)]);
+    req.method = "POST";
+    req.socket = { remoteAddress: "test" };
+    req.headers = {
+      cookie,
+      origin,
+      "content-type": "application/json",
+      "x-fuelsos": "simulation",
+    };
+    const res = {
+      setHeader(key, value) {
+        this[key] = value;
+      },
+      writeHead(status) {
+        this.status = status;
+        return this;
+      },
+      end(body) {
+        this.body = JSON.parse(body);
+      },
+    };
+    await serve(req, res, action, db);
+    return res;
+  }
+  const first = await post("register", credentials("web"));
+  assert.equal(first.status, 200);
+  assert.match(first["Set-Cookie"], /HttpOnly; SameSite=Strict/);
+  const cookie = first["Set-Cookie"].split(";")[0];
+  assert.equal((await post("state", {}, cookie)).body.user.role, "customer");
+  assert.equal(
+    (await post("state", {}, cookie, "https://example.test")).status,
+    403,
+  );
+  await post("logout", {}, cookie);
+  assert.equal((await post("state", {}, cookie)).status, 401);
+});

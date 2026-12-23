@@ -1,3 +1,4 @@
+import { Admin } from "./Admin.jsx";
 import { Booking, Orders } from "./Booking.jsx";
 import { Staff } from "./Staff.jsx";
 import { useEffect, useState } from "react";
@@ -135,6 +136,7 @@ export default function Account({ initial }) {
               <Booking state={state} act={act} initial={initial} />
             </>
           )}
+          {state.user.role === "admin" && <Admin state={state} act={act} />}
           {state.jobs && <Orders state={state} act={act} />}
         </>
       )}

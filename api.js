@@ -133,7 +133,7 @@ export function createAPI(file = "fuel.sqlite") {
 }
 let api;
 const attempts = new Map();
-export async function serve(req, res, action) {
+export async function serve(req, res, action, database) {
   const send = (status, value) =>
     res
       .writeHead(status, {
@@ -171,10 +171,10 @@ export async function serve(req, res, action) {
     }
     const data = JSON.parse(raw);
     requireValid(data && typeof data === "object" && !Array.isArray(data));
-    api ??= createAPI();
+    const instance = database ?? (api ??= createAPI());
     const token =
       req.headers.cookie?.match(/(?:^|; *)fuel=([a-f0-9]{64})/)?.[1] || "";
-    const { session, ...result } = api.execute(action, data, token);
+    const { session, ...result } = instance.execute(action, data, token);
     if (session !== undefined)
       res.setHeader(
         "Set-Cookie",

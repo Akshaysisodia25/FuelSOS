@@ -253,7 +253,7 @@ export default function App() {
           {assist}
         </div>
         <div className="foot">
-          <div className="gauge">
+          <div className="gauge" role="img" aria-label="Fuel tank empty">
             <Fuel size={23} /> E <i /> F
           </div>
           <a href="#journey">
@@ -314,7 +314,11 @@ export default function App() {
           Become a provider <ArrowUpRight />
         </button>
       </footer>
-      <dialog ref={dialog} onClose={() => open(null)}>
+      <dialog
+        aria-label="FuelSOS simulation"
+        ref={dialog}
+        onClose={() => open(null)}
+      >
         <button
           className="close"
           aria-label="Close"

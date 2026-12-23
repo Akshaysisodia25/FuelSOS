@@ -6,3 +6,13 @@
 2. Implemented seven public scenes, motion controls, procedural Three.js map and vehicles, nine-service catalogue, local simulated estimates and provider profile. Build and three automated tests passed including static React rendering. Visual, keyboard, WebGL and mobile runtime verification pending because browser policy rejected file navigation and sandbox denied HTTP listening. Hero uses generated artwork. Live meshes are stylized. No production authentication or operational bookings yet.
 
 Git metadata was read-only. Milestone commits are preserved in FuelSOS.bundle. Phases 3–10 remain planned.
+
+## Subsequent implementation
+
+- Optimized 168 building draws into one instanced mesh and adjusted the mobile camera. The hero is a generated still with environmental motion. Three.js vehicles are stylized.
+- Added customer registration and login, salted scrypt, session cookies, garage, staff profiles, pricing, approval and availability. The screens share an account dialog.
+- Implemented ranked matching, simulated booking, assignment, tracking, OTP, cancellation, refunds, invoice download and reviews. Demo providers support a single-account rehearsal. Account-backed businesses assign partners manually.
+- Added admin verification, suspension, coverage, simulated payment summaries, dispute resolution and recent audit history.
+- Ten tests pass in Node including isolated SQLite workflows, HTTP request adapter checks and static React rendering. The production build passes. The registry was unavailable, so pinned packages were extracted from the local cache. A clean online installation remains unverified.
+- Local server startup failed with EPERM on 127.0.0.1:4173 for both start and dev. Browser inspection of desktop, mobile, keyboard behavior, frame rates and live requests is pending. The full-stack UI and hosted deployment are unverified. No deployment was attempted.
+- Remaining differences include stylized models, simulated preset locations, manual staff dispatch, immediate refunds and polling. Full route navigation, road data, live GPS, production hardening and cross-browser testing are outstanding.
