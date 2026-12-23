@@ -1,3 +1,4 @@
+import { jobs } from "./jobs.js";
 import { places } from "./src/places.js";
 import { services } from "./src/catalog.js";
 export function operations({
@@ -54,7 +55,8 @@ export function operations({
       user.approved,
       id,
     );
-  } else if (action !== "state") check(false, "Unknown operation", 404);
+  }
+  jobs({ get, all, run, user, action, data, result, allow, check, label, now });
   if (staff) {
     const accounts = all(
       "SELECT id,role,profile,approved FROM users WHERE enabled=1 AND role IN ('provider','partner')",

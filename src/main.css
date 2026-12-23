@@ -553,3 +553,34 @@ input,
 .account button:disabled {
   opacity: 0.55;
 }
+.account article {
+  border-top: 1px solid #ffffff40;
+  margin: 20px 0;
+  padding: 20px 0;
+  overflow-wrap: anywhere;
+}
+.account p {
+  font-size: 15px;
+}
+.account input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--orange);
+}
+.account progress {
+  width: 100%;
+  accent-color: var(--orange);
+}
+.account [role="alert"] {
+  position: sticky;
+  top: 0;
+  background: #17181a;
+  padding: 12px;
+}
+.account[aria-busy="true"] button {
+  pointer-events: none;
+}
+.account summary {
+  cursor: pointer;
+  padding: 12px 0;
+}

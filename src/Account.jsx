@@ -1,3 +1,4 @@
+import { Booking, Orders } from "./Booking.jsx";
 import { Staff } from "./Staff.jsx";
 import { useEffect, useState } from "react";
 export async function request(action, data = {}) {
@@ -23,6 +24,7 @@ export default function Account({ initial }) {
       if (["register", "login"].includes(action))
         result = await request("state");
       setState(result);
+      if (result?.notice) warn(result.notice);
     } catch (e) {
       warn(e.message);
     } finally {
@@ -34,6 +36,23 @@ export default function Account({ initial }) {
       .then(setState)
       .catch(() => setState(null));
   }, []);
+  useEffect(() => {
+    if (!state || busy) return;
+    let cancelled = false;
+    const interval = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const updated = await request("state");
+        if (!cancelled) setState((previous) => ({ ...previous, ...updated }));
+      } catch {
+        if (!cancelled) warn("Refresh failed. Reopen your account.");
+      }
+    }, 3000);
+    return () => {
+      clearInterval(interval);
+      cancelled = true;
+    };
+  }, [state?.user.id, busy]);
   if (state === undefined) return <p>Loading account…</p>;
   return (
     <div className="account" aria-busy={busy}>
@@ -113,8 +132,10 @@ export default function Account({ initial }) {
                 </label>
                 <button disabled={busy}>+ Add vehicle</button>
               </form>
+              <Booking state={state} act={act} initial={initial} />
             </>
           )}
+          {state.jobs && <Orders state={state} act={act} />}
         </>
       )}
     </div>

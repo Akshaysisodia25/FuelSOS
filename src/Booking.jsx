@@ -1,0 +1,365 @@
+import { useState } from "react";
+import { services } from "./catalog.js";
+import { places } from "./places.js";
+export function Booking({ state, act, initial }) {
+  const [service, select] = useState(Number.isInteger(initial) ? initial : 0);
+  const [mode, when] = useState(service === 8 ? "Scheduled" : "Standard");
+  const [unit, measure] = useState("L");
+  const [trip, setTrip] = useState();
+  if (!state.vehicles.length)
+    return <p>Add a vehicle to compare nearby help.</p>;
+  return (
+    <>
+      <h3>Request assistance</h3>
+      <form
+        onChange={() => setTrip(null)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fields = Object.fromEntries(new FormData(e.target));
+          const input = {
+            ...fields,
+            service,
+            mode,
+            location: +fields.location,
+            vehicle: +fields.vehicle,
+            unit,
+            amount: +fields.amount,
+            time: Date.parse(fields.time + "+05:30"),
+            key: crypto.randomUUID(),
+          };
+          setTrip(input);
+          act("search", input);
+        }}
+      >
+        <label>
+          Vehicle
+          <select name="vehicle">
+            {state.vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Pickup in Yamunanagar
+          <select name="location">
+            {places.map(([name], i) => (
+              <option key={name} value={i}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Service
+          <select
+            value={service}
+            onChange={(e) => {
+              select(+e.target.value);
+              if (+e.target.value === 8) when("Scheduled");
+            }}
+          >
+            {services.map(([name], i) => (
+              <option key={name} value={i}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {service === 7 && (
+          <p>Injured or in danger? Call 112 first. Simulated recovery only.</p>
+        )}
+        {service === 0 && (
+          <>
+            <label>
+              Fuel
+              <select name="fuel">
+                <option>Petrol</option>
+                <option>Diesel</option>
+              </select>
+            </label>
+            <label>
+              Quantity unit
+              <select value={unit} onChange={(e) => measure(e.target.value)}>
+                <option value="L">Litres</option>
+                <option value="₹">Rupees</option>
+              </select>
+            </label>
+            <label>
+              Amount
+              <select name="amount">
+                {(unit === "L"
+                  ? [1, 2, 5, 10, 20]
+                  : [100, 200, 500, 1000, 2000]
+                ).map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+        <label>
+          Timing
+          <select
+            value={mode}
+            disabled={service === 8}
+            onChange={(e) => when(e.target.value)}
+          >
+            <option>Standard</option>
+            <option>Urgent</option>
+            <option>Scheduled</option>
+          </select>
+        </label>
+        {mode === "Scheduled" && (
+          <label>
+            Appointment (IST)
+            <input required type="datetime-local" name="time" />
+          </label>
+        )}
+        <button className="primary">Compare providers</button>
+      </form>
+      {trip && state.match && (
+        <>
+          <p>Estimated distance · searched {state.match.radius} km</p>
+          {!state.match.offers.length && (
+            <p>
+              No verified providers available. Try another service or check
+              later.
+            </p>
+          )}
+          {state.match.offers.map((o, i) => (
+            <article key={o.id}>
+              {!i && <small>Recommended</small>}
+              <h3>{o.name}</h3>
+              <p>
+                {o.km} km · {o.eta} min · {o.rating.toFixed(1)}/5
+              </p>
+              <p>
+                Base ₹{o.base} + distance ₹{o.distance} + fuel ₹{o.materials}
+              </p>
+              <button
+                className="primary"
+                onClick={() =>
+                  act("book", { ...trip, provider: o.id, total: o.total })
+                }
+              >
+                Book & simulate ₹{o.total} payment
+              </button>
+            </article>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+function invoice(job) {
+  const { offer } = job;
+  const content = [
+    "FuelSOS · SIMULATION ONLY",
+    "#" + job.id,
+    new Date(job.created).toISOString(),
+    services[job.service][0],
+    job.vehicle,
+    offer.name,
+    "Base ₹" + offer.base,
+    "Distance ₹" + offer.distance,
+    "Fuel ₹" + offer.materials,
+    "Total ₹" + offer.total,
+    job.payment,
+  ].join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+  link.download = "FuelSOS-" + job.id + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+export function Orders({ state, act }) {
+  const { role } = state.user;
+  const customer = role === "customer";
+  const provider = role === "provider";
+  const partner = role === "partner";
+  const completed = state.jobs.filter((j) => j.state === "completed");
+  return (
+    <section>
+      <h3>Service history · {state.jobs.length}</h3>
+      {!customer && (
+        <p>
+          {completed.length} completed · ₹
+          {completed.reduce(
+            (sum, j) =>
+              sum +
+              (partner ? j.offer.distance : j.offer.total - j.offer.distance),
+            0,
+          )}{" "}
+          simulated earnings
+        </p>
+      )}
+      {state.jobs.map((job) => {
+        const move = (next, extra = {}) =>
+          act("transition", { id: job.id, next, ...extra });
+        const active = !["completed", "rejected", "cancelled"].includes(
+          job.state,
+        );
+        return (
+          <article key={job.id}>
+            <small>
+              #{job.id} · {job.state}
+            </small>
+            <h3>{services[job.service][0]}</h3>
+            <p>
+              {job.vehicle} · {job.mode} · {places[job.location][0]}
+              <br />
+              {new Date(job.time).toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata",
+              })}{" "}
+              IST
+            </p>
+            {job.fuel && (
+              <p>
+                {job.fuel} · {job.amount} {job.unit}
+              </p>
+            )}
+            <p>
+              {job.offer.name} · ₹{job.offer.total} · {job.payment}
+            </p>
+            {job.partnerName && <p>Partner · {job.partnerName}</p>}
+            {job.position && (
+              <>
+                <progress
+                  max={job.offer.eta}
+                  value={job.offer.eta - job.minutes}
+                />
+                <p>
+                  Simulated GPS · {job.position.join(", ")} · {job.minutes} min
+                </p>
+              </>
+            )}
+            {customer && (
+              <>
+                {job.code && <h3>Completion OTP · {job.code}</h3>}
+                <button onClick={() => invoice(job)}>Invoice</button>
+                {active && (
+                  <button onClick={() => move("cancelled")}>
+                    Cancel & refund
+                  </button>
+                )}
+                {job.state === "completed" && !job.stars && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      act("review", {
+                        id: job.id,
+                        stars: +e.target.elements.rating.value,
+                        text: e.target.elements.comment.value,
+                      });
+                    }}
+                  >
+                    <label>
+                      Rating
+                      <select name="rating">
+                        {[5, 4, 3, 2, 1].map((n) => (
+                          <option key={n}>{n}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <input
+                      name="comment"
+                      required
+                      maxLength={80}
+                      aria-label="Review"
+                    />
+                    <button>Post review</button>
+                  </form>
+                )}
+                {!job.dispute && (
+                  <details>
+                    <summary>Report an issue</summary>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        act("dispute", {
+                          id: job.id,
+                          text: e.target.elements.reason.value,
+                        });
+                      }}
+                    >
+                      <input
+                        required
+                        name="reason"
+                        aria-label="Reason"
+                        maxLength={80}
+                      />
+                      <button>Submit dispute</button>
+                    </form>
+                  </details>
+                )}
+              </>
+            )}
+            {job.review && (
+              <p>
+                {job.stars}/5 · {job.review}
+              </p>
+            )}
+            {job.dispute && (
+              <p>
+                Issue · {job.dispute} · {job.resolution || "Open"}
+              </p>
+            )}
+            {provider && job.state === "requested" && (
+              <>
+                <button onClick={() => move("accepted")}>Accept</button>
+                <button onClick={() => move("rejected")}>Reject</button>
+              </>
+            )}
+            {provider && job.state === "accepted" && (
+              <>
+                <p>Assign an available partner at the scheduled time.</p>
+                {state.team
+                  .filter((p) => p.profile.available)
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      onClick={() => move("assigned", { partner: p.id })}
+                    >
+                      Assign {p.profile.name}
+                    </button>
+                  ))}
+              </>
+            )}
+            {partner && active && (
+              <>
+                <p>
+                  {places[job.origin][0]} → {places[job.location][0]} ·{" "}
+                  {places[job.location].slice(1).join(", ")}
+                </p>
+                {job.state === "assigned" && (
+                  <button onClick={() => move("travelling")}>
+                    Start simulated route
+                  </button>
+                )}
+                {job.state === "travelling" && (
+                  <button onClick={() => move("arrived")}>Mark arrived</button>
+                )}
+                {job.state === "arrived" && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      move("completed", { code: e.target.elements.otp.value });
+                    }}
+                  >
+                    <label>
+                      Customer OTP
+                      <input name="otp" pattern="[0-9]{6}" required />
+                    </label>
+                    <button>Complete service</button>
+                  </form>
+                )}
+              </>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  );
+}

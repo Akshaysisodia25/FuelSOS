@@ -41,3 +41,95 @@ test("staff approval cannot be self-granted", (t) => {
   assert.equal(api.execute("profile", profile, token).user.approved, 0);
   assert.throws(() => api.execute("profile", { ...profile, rate: -1 }, token));
 });
+import { rank } from "./matching.js";
+test("progressive matching filters, expands and ranks", () => {
+  const trip = { service: 1, location: 0 };
+  const providers = [0, 1, 2, 3, 4].map((location, id) => ({
+    id,
+    approved: id !== 0,
+    enabled: 1,
+    rating: 4,
+    reliability: 0.95,
+    profile: { location, rate: 15, service: 1, available: id !== 4 },
+  }));
+  const result = rank(providers, trip);
+  assert.equal(result.radius, 5);
+  assert.equal(result.offers.length, 3);
+  assert.equal(result.offers[0].id, 2);
+  assert.equal(rank(providers, { ...trip, service: 2 }).offers.length, 0);
+  assert.equal(
+    rank(
+      providers.map((p) => ({ ...p, roadKm: 30 })),
+      trip,
+    ).offers.length,
+    0,
+  );
+});
+import { DatabaseSync } from "node:sqlite";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+test("dispatch through OTP, review and refund", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "fuel-"));
+  const file = join(dir, "test.sqlite");
+  const api = createAPI(file);
+  const db = new DatabaseSync(file);
+  t.after(() => {
+    db.close();
+    api.close();
+    rmSync(dir, { recursive: true });
+  });
+  function account(role) {
+    const token = api.execute("register", credentials(role, role)).session;
+    return (action = "state", data = {}) => api.execute(action, data, token);
+  }
+  const client = account("customer"),
+    shop = account("provider"),
+    driver = account("partner");
+  client("vehicle", { name: "Car" });
+  shop("profile", {
+    name: "Garage",
+    location: 0,
+    service: 1,
+    rate: 12,
+    available: true,
+  });
+  driver("profile", {
+    name: "Driver",
+    location: 0,
+    business: 2,
+    available: true,
+  });
+  db.exec("UPDATE users SET approved=1");
+  const trip = {
+    vehicle: 1,
+    location: 1,
+    service: 1,
+    mode: "Standard",
+    key: randomUUID(),
+    provider: 2,
+  };
+  trip.total = client("search", trip).match.offers[0].total;
+  assert.throws(() => client("book", { ...trip, total: 0 }));
+  client("book", trip);
+  assert.equal(client("book", trip).jobs.length, 1);
+  const move = (actor, next, extra = {}) =>
+    actor("transition", { id: 1, next, ...extra });
+  assert.throws(() => move(driver, "accepted"));
+  move(shop, "accepted");
+  move(shop, "assigned", { partner: 3 });
+  assert.throws(() => move(shop, "assigned", { partner: 3 }));
+  assert.ok(move(driver, "travelling").jobs[0].position);
+  assert.equal(move(driver, "arrived").jobs[0].code, undefined);
+  const code = client().jobs[0].code;
+  assert.ok(move(driver, "completed", { code: "bad" }).notice);
+  move(driver, "completed", { code });
+  client("review", { id: 1, stars: 5, text: "Great" });
+  assert.throws(() => client("review", { id: 1, stars: 4, text: "Again" }));
+  client("book", { ...trip, key: randomUUID() });
+  assert.equal(
+    move(client, "cancelled", { id: 2 }).jobs[0].payment,
+    "simulated refund",
+  );
+});

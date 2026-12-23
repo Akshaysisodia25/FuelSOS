@@ -323,8 +323,13 @@ export default function App() {
           <X />
         </button>
         <small>Simulation only</small>
-        {panel === "account" ? (
+        {panel !== null &&
+        panel !== "sos" &&
+        typeof location !== "undefined" &&
+        location.protocol !== "file:" ? (
           <Account initial={panel} />
+        ) : panel === "account" ? (
+          <p>Sign in through the local server to manage bookings.</p>
         ) : panel === "provider" ? (
           <Provider />
         ) : panel === "sos" ? (
