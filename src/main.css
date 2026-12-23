@@ -1,0 +1,495 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --orange: #ff641f;
+  --paper: #f6f4ed;
+  --pad: 6vw;
+  background: #101113;
+  color: var(--paper);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  scroll-behavior: smooth;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+a {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+button:hover,
+a:hover,
+span,
+small,
+.gauge svg {
+  color: var(--orange);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ffac70;
+  outline-offset: 5px;
+}
+.hero {
+  height: max(700px, 100svh);
+  position: relative;
+  background:
+    linear-gradient(0deg, #060606e8, transparent 22%),
+    url("/road.webp") center/cover;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad);
+  overflow: hidden;
+}
+header,
+.foot {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+header {
+  top: 0;
+  height: 94px;
+  border-bottom: 1px solid #ffffff30;
+  font-size: 15px;
+  font-weight: 500;
+}
+.logo {
+  font-weight: 850;
+  letter-spacing: -1.5px;
+  font-size: 29px;
+  gap: 0;
+  font-style: italic;
+}
+.logo i {
+  width: 22px;
+  height: 24px;
+  transform: skew(-22deg);
+  border-inline: 8px solid var(--orange);
+  margin: 0 12px 0 4px;
+}
+nav {
+  display: flex;
+  gap: 3.1vw;
+}
+.sos {
+  padding: 12px 18px;
+  border: 1px solid #ffffff70;
+  border-radius: 6px;
+  background: #08080860;
+}
+.sos svg {
+  color: var(--orange);
+}
+.mobile {
+  display: none;
+}
+.rain {
+  position: absolute;
+  inset: -80px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    108deg,
+    transparent 0 45px,
+    #ffffff17 46px,
+    transparent 47px 92px
+  );
+  mask-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 30px,
+    #0005 32px,
+    transparent 46px
+  );
+  animation: rain 1s linear infinite;
+}
+@keyframes rain {
+  to {
+    transform: translate(-30px, 92px);
+  }
+}
+.paused .rain {
+  animation: none;
+}
+.intro {
+  position: relative;
+  padding-top: 2vh;
+}
+small,
+.foot,
+aside {
+  font:
+    600 12px/1.4 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+b {
+  width: 34px;
+  height: 2px;
+  background: currentColor;
+}
+h1,
+h2 {
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  line-height: 1.02;
+  margin: 24px 0;
+}
+h1 {
+  font-size: min(6.45vw, 12vh);
+}
+h2 {
+  font-size: clamp(42px, 5vw, 88px);
+}
+h3 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  margin: 16px 0;
+}
+p {
+  font-size: clamp(17px, 1.38vw, 23px);
+  color: #cdcdca;
+  line-height: 1.55;
+  max-width: 24em;
+  margin-bottom: 32px;
+}
+.primary {
+  padding: 19px 25px;
+  gap: 30px;
+  color: #100e0b;
+  background: var(--orange);
+  border-radius: 6px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.primary:hover {
+  color: black;
+  background: #ff884e;
+}
+.foot {
+  bottom: 32px;
+  font-size: 11px;
+}
+.foot a {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ddd;
+}
+.foot button {
+  border: 1px solid #fff6;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gauge i {
+  width: 96px;
+  height: 14px;
+  background:
+    linear-gradient(to right, var(--orange) 5px, transparent 5px),
+    repeating-linear-gradient(90deg, #646464 0 5px, transparent 5px 9px);
+  transform: skew(-12deg);
+}
+aside {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  background: #0b0b0ced;
+  padding: 6px 13px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  z-index: 3;
+}
+#journey {
+  position: relative;
+}
+.world {
+  position: sticky;
+  top: 0;
+  width: 56%;
+  height: 100svh;
+  margin-left: auto;
+  margin-bottom: -100svh;
+  mask-image: linear-gradient(90deg, transparent, black 20%);
+  display: grid;
+  place-items: center;
+}
+.world canvas,
+.fallback {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.fallback {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#1119, #1119),
+    url("/road.webp") right center/cover;
+}
+.chapter {
+  height: 100svh;
+  padding: 0 var(--pad);
+  width: 53%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+}
+.catalog,
+#how,
+footer {
+  padding: 110px var(--pad);
+}
+.catalog {
+  color: #141416;
+  background: var(--paper);
+}
+.catalog button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 6% 35% 1fr 5%;
+  text-align: left;
+  border-top: 1px solid #ccc;
+  padding: 28px 0;
+}
+.catalog button:hover {
+  background: #eae6da;
+  color: #b43b00;
+}
+.catalog strong {
+  font-size: clamp(20px, 2vw, 33px);
+  letter-spacing: -0.04em;
+}
+em {
+  font-style: normal;
+  color: #555;
+}
+.catalog small {
+  color: #ab3800;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.steps button {
+  display: block;
+  border-top: 2px solid;
+  padding: 24px 0;
+  text-align: left;
+  align-self: start;
+}
+.steps [aria-expanded="true"] {
+  color: var(--orange);
+}
+footer {
+  background:
+    linear-gradient(90deg, #000e, #0004),
+    url("/road.webp") center 62% / cover;
+}
+footer button + button {
+  margin: 22px;
+}
+dialog {
+  background: #17181a;
+  color: inherit;
+  padding: 36px;
+  width: min(94%, 490px);
+  border: 1px solid #444;
+  border-radius: 10px;
+}
+dialog::backdrop {
+  background: #000b;
+}
+dialog h2 {
+  font-size: 40px;
+}
+dialog p {
+  font-size: 16px;
+  margin: 14px 0;
+}
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 8px;
+}
+label {
+  display: block;
+  margin: 16px 0;
+}
+select,
+input,
+.options button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #777;
+  background: #232426;
+  color: white;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+.options {
+  display: flex;
+  gap: 8px;
+  min-width: 240px;
+  margin-bottom: 10px;
+}
+.options [aria-pressed="true"] {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+@media (max-width: 850px) {
+  header {
+    height: 74px;
+    gap: 14px;
+  }
+  .logo {
+    font-size: 23px;
+    margin-right: auto;
+  }
+  .logo i {
+    height: 19px;
+    width: 17px;
+    border-width: 6px;
+    margin-right: 9px;
+  }
+  .mobile {
+    display: flex;
+  }
+  .sos {
+    padding: 8px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  nav {
+    display: none;
+  }
+  .expanded {
+    position: absolute;
+    top: 74px;
+    left: 0;
+    right: 0;
+    background: #141414;
+    display: grid;
+    padding: 24px;
+    gap: 24px;
+  }
+  .hero {
+    height: max(740px, 100svh);
+    align-items: flex-start;
+    background:
+      linear-gradient(
+        #080809 0 35%,
+        transparent 62%,
+        #05050512 85%,
+        #050505 98%
+      ),
+      url("/road.webp") 90% bottom/auto 61% no-repeat,
+      #080809;
+  }
+  .intro {
+    padding-top: max(116px, 14svh);
+  }
+  h1 {
+    font-size: 11.2vw;
+    margin: 17px 0;
+  }
+  p {
+    font-size: 16px;
+    margin-bottom: 20px;
+    max-width: 330px;
+  }
+  small {
+    font-size: 10px;
+  }
+  .primary {
+    padding: 15px 18px;
+    font-size: 15px;
+  }
+  .foot a {
+    display: none;
+  }
+  .chapter {
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 8vh;
+  }
+  .world {
+    width: 100%;
+    mask-image: linear-gradient(transparent 38%, black 55%);
+  }
+  .world canvas,
+  .fallback {
+    top: 35%;
+    height: 65%;
+  }
+  .catalog,
+  #how,
+  footer {
+    padding: 70px var(--pad);
+  }
+  .catalog button {
+    grid-template-columns: 30px 1fr 26px;
+    padding: 20px 0;
+  }
+  em {
+    grid-column: 2;
+    font-size: 14px;
+  }
+  .catalog svg:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .steps button {
+    padding: 14px 0;
+  }
+  dialog {
+    padding: 28px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none;
+  }
+}
