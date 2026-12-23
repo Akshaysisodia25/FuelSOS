@@ -1,3 +1,4 @@
+import Account from "./Account.jsx";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowUpRight,
@@ -220,6 +221,7 @@ export default function App() {
           <nav className={menu ? "expanded" : ""} onClick={() => toggle(false)}>
             <a href="#services">Services</a>
             <a href="#how">How it works</a>
+            <button onClick={() => open("account")}>My account</button>
             <button onClick={() => open("provider")}>Become a provider</button>
           </nav>
           <button className="sos" onClick={() => open("sos")}>
@@ -321,7 +323,9 @@ export default function App() {
           <X />
         </button>
         <small>Simulation only</small>
-        {panel === "provider" ? (
+        {panel === "account" ? (
+          <Account initial={panel} />
+        ) : panel === "provider" ? (
           <Provider />
         ) : panel === "sos" ? (
           <>

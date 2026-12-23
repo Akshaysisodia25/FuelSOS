@@ -1,3 +1,4 @@
+import { serve } from "./api.js";
 import { readFile } from "node:fs/promises";
 const types = {
   html: "text/html",
@@ -12,6 +13,12 @@ export async function handle(req, res) {
   );
   res.setHeader("X-Content-Type-Options", "nosniff");
   const path = req.url.split("?")[0];
+  if (
+    path.startsWith("/api/") &&
+    path !== "/api/health" &&
+    path !== "/api/dispatch"
+  )
+    return serve(req, res, path.slice(5));
   if (req.method !== "GET") return res.writeHead(405).end();
   if (path === "/api/health")
     return res

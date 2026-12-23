@@ -31,12 +31,23 @@ export function render(host, stage, radius, update) {
   scene.add(sun, new T.HemisphereLight(0xe7ecff, 0x555566, 1.7));
   scene.fog = new T.FogExp2(0x101113, 0.039);
   box(scene, 0x1c2024, 0, -0.25, 0, 50, 0.4, 60);
+  const buildings = new T.InstancedMesh(
+    cube,
+    new T.MeshStandardMaterial({ color: 0x33383e }),
+    168,
+  );
+  const block = new T.Object3D();
+  let count = 0;
+  scene.add(buildings);
   for (let x = -6; x <= 6; x++) {
     for (let z = -7; z <= 7; z++) {
       if (!x || !z) continue;
       const height =
         0.3 + Math.abs(Math.sin(x * 41 + z * 7)) * (stage === 2 ? 4 : 1.5);
-      box(scene, 0x343940, x * 3, height / 2, z * 3, 2.4, height, 2.35);
+      block.position.set(x * 3, height / 2, z * 3);
+      block.scale.set(2.4, height, 2.35);
+      block.updateMatrix();
+      buildings.setMatrixAt(count++, block.matrix);
     }
   }
   for (let z = -30; z < 30; z += 2)
@@ -78,6 +89,15 @@ export function render(host, stage, radius, update) {
     box(van, 0xff2211, side * 0.45, 0.62, 1.5, 0.46, 0.1, 0.03);
     box(van, 0xffefca, side * 0.45, 0.62, -1.5, 0.45, 0.12, 0.03);
   }
+  if (car) {
+    box(van, 0xff2200, 0, 0.64, 1.51, 1.22, 0.045, 0.03);
+    box(van, 0x101115, 0, 0.28, 1.47, 1.24, 0.17, 0.09, true);
+    box(van, 0xe2ded6, 0, 0.46, 1.51, 0.36, 0.12, 0.02);
+    for (const side of [-1, 1]) {
+      box(van, 0x16181b, side * 0.76, 0.88, -0.59, 0.2, 0.12, 0.19, true);
+      box(van, 0x111317, side * 0.65, 0.92, 0.15, 0.04, 0.5, 0.085);
+    }
+  }
   const ring = mesh(scene, new T.RingGeometry(0.97, 1, 96), orange, 0, 0.06, 0);
   ring.rotation.x = -Math.PI / 2;
   ring.visible = !stage;
@@ -99,7 +119,11 @@ export function render(host, stage, radius, update) {
     camera.aspect =
       renderer.domElement.clientWidth / renderer.domElement.clientHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(host.clientWidth, host.clientHeight, false);
+    renderer.setSize(
+      renderer.domElement.clientWidth,
+      renderer.domElement.clientHeight,
+      false,
+    );
   }
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -108,6 +132,7 @@ export function render(host, stage, radius, update) {
   let previous = -1;
   renderer.setAnimationLoop((now) => {
     const t = (now - start) / 1000;
+    if (stage === 1 && previous === 0) return;
     const progress = Math.min(1, t / 16);
     if (stage === 0) {
       ring.scale.setScalar(radius * Math.min(1, 0.15 + t * 0.6));
@@ -122,7 +147,7 @@ export function render(host, stage, radius, update) {
         update(minutes);
       }
       camera.position.set(
-        car ? 2 : 5,
+        car ? 1.45 : 2.2,
         car ? 1.9 : 6,
         van.position.z + (car ? 4.6 : 7),
       );
@@ -139,6 +164,8 @@ export function render(host, stage, radius, update) {
     });
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
+    buildings.material.dispose();
+    buildings.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   };
