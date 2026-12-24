@@ -11,7 +11,7 @@ import {
   CalendarCheck,
   Car,
 } from "lucide-react";
-import { serviceIcons } from "./serviceIcons.js";
+import { imagePath } from "../../src/Discovery.jsx";
 
 export { Scene } from "../../src/Artwork.jsx";
 
@@ -42,10 +42,25 @@ function Illustration({ index, src }) {
 }
 
 export function ServiceArt({ index }) {
-  const src = serviceIcons[index]?.url;
+  const src = fallbacks[index] && imagePath("service" + index);
   return (
     <span className={"art item" + index} aria-hidden="true">
       <Illustration key={src} index={index} src={src} />
     </span>
   );
+}
+
+// Discovery owns the card markup. Handle only its images, never Leaflet tiles.
+export function recoverProviderImage(event) {
+  const image = event.target;
+  if (!image.matches(".providers button > img")) return;
+  if (image.classList.contains("providerFallback")) {
+    image.style.visibility = "hidden";
+    return;
+  }
+  const assets = globalThis.previewAssets;
+  const icon =
+    image.src === assets.shop3 ? 1 : image.src === assets.shop2 ? 3 : 4;
+  image.classList.add("providerFallback");
+  image.src = assets["service" + icon];
 }

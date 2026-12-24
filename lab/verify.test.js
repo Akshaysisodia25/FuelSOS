@@ -1,4 +1,4 @@
-import { serviceIcons } from "./v4/serviceIcons.js";
+import { serviceIcons, providerImages } from "./v4/serviceIcons.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -56,4 +56,17 @@ test("each V4 service has a 192px lossless WebP with alpha", () => {
     assert.equal(((header >>> 14) & 16383) + 1, 192);
     assert.equal((header >>> 28) & 1, 1);
   });
+});
+
+test("all demo provider photos are distinct local WebPs with V4 routes", () => {
+  const entries = Object.values(providerImages);
+  assert.deepEqual(Object.keys(providerImages), ["shop1", "shop2", "shop3"]);
+  assert.equal(new Set(entries.map(({ file }) => file)).size, 3);
+  assert.equal(new Set(entries.map(({ url }) => url)).size, 3);
+  for (const { file, url } of entries) {
+    assert.match(url, /^\/v4-[a-z-]+\.webp$/);
+    const bytes = readFileSync(new URL("../public/" + file, import.meta.url));
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    assert.ok(bytes.length < 110000);
+  }
 });

@@ -28,7 +28,7 @@ import {
   Route,
   BriefcaseBusiness,
 } from "lucide-react";
-import { ServiceArt } from "./Artwork.jsx";
+import { ServiceArt, recoverProviderImage } from "./Artwork.jsx";
 import { Discovery } from "../../src/Discovery.jsx";
 import { services } from "../../src/catalog.js";
 import { stops, types } from "./layout.js";
@@ -381,7 +381,7 @@ export function Experience({
             </button>
           </div>
         ) : (
-          <div className="realPlaces">
+          <div className="realPlaces" onErrorCapture={recoverProviderImage}>
             <Discovery
               key={view}
               startMap={view === "Nearby"}

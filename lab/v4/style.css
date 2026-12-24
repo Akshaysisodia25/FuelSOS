@@ -444,6 +444,14 @@ body:has(.immersive) {
 }
 .realPlaces .providers button img {
   max-height: 135px;
+  aspect-ratio: 14 / 5;
+  object-fit: cover;
+}
+.realPlaces .providers button img.providerFallback {
+  object-fit: contain;
+  box-sizing: border-box;
+  padding: 9px;
+  background: #faf6ef;
 }
 .showCar {
   height: 185px;

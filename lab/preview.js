@@ -1,4 +1,4 @@
-import { serviceIcons } from "./v4/serviceIcons.js";
+import { serviceIcons, providerImages } from "./v4/serviceIcons.js";
 import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
@@ -33,6 +33,22 @@ function add(name, buffer) {
     type: mime[name.split(".").pop()],
   });
 }
+// Embed the small, finite V4 catalogue for late-opened dialogs and lazy cards.
+// Retain standalone routes for existing tabs and direct asset checks.
+const embedded = {};
+function registerImage(key, directory, { file, url }) {
+  const bytes = readFileSync(join(directory, file));
+  if (bytes.toString("ascii", 8, 12) !== "WEBP" || !url.endsWith(".webp"))
+    throw Error("Invalid V4 image: " + file);
+  add(url.slice(1), bytes);
+  embedded[key] = "data:image/webp;base64," + bytes.toString("base64");
+}
+serviceIcons.forEach((icon, i) =>
+  registerImage("service" + i, "lab/v4/icons", icon),
+);
+for (const [key, image] of Object.entries(providerImages))
+  registerImage(key, "public", image);
+
 for (const [name, commit] of Object.entries(versions)) {
   const dir = commit ? mkdtempSync(join(tmpdir(), "fs-ui-")) : root;
   try {
@@ -47,6 +63,7 @@ for (const [name, commit] of Object.entries(versions)) {
     const output = await build({
       entryPoints: [join(dir, commit ? "src/main.jsx" : "lab/v4/main.jsx")],
       bundle: true,
+      define: name === "v4" ? { __V4_IMAGES__: JSON.stringify(embedded) } : {},
       // Resolve the shared booking form's artwork only in the experimental build.
       plugins:
         name === "v4"
@@ -80,17 +97,14 @@ for (const [name, commit] of Object.entries(versions)) {
           .replace("main.", name + "."),
         file.contents,
       );
-    for (const asset of ["road", "rescue", ...["shop1", "shop2", "shop3"]]) {
+    for (const asset of ["road", "rescue"]) {
       const p = join(dir, "public", asset + ".webp");
-      if (existsSync(p) && ["road", "rescue"].includes(asset))
-        add(asset + ".webp", readFileSync(p));
+      if (existsSync(p)) add(asset + ".webp", readFileSync(p));
     }
   } finally {
     if (commit) rmSync(dir, { recursive: true, force: true });
   }
 }
-for (const { file, url } of serviceIcons)
-  add(url.slice(1), readFileSync(join("lab/v4/icons", file)));
 for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
@@ -107,7 +121,11 @@ const port = Number(process.env.FUELSOS_PORT || 4174);
 createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
   const asset = files.get(url.pathname);
-  if (asset && req.method === "GET") {
+  if (
+    asset &&
+    (req.method === "GET" ||
+      (req.method === "HEAD" && url.pathname.startsWith("/v4-")))
+  ) {
     const gzip = /\bgzip\b/.test(req.headers["accept-encoding"]);
     if (gzip) res.setHeader("Content-Encoding", "gzip");
     return res
@@ -125,6 +143,14 @@ createServer((req, res) => {
     res.end = (data) =>
       end(
         String(data)
+          .replace(
+            "</head>",
+            ui === "v4"
+              ? '<link rel="icon" type="image/webp" href="' +
+                  serviceIcons[0].url +
+                  '"></head>'
+              : "</head>",
+          )
           .replaceAll("/main.", "/" + ui + ".")
           .replace(
             "</body>",
