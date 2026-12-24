@@ -1,0 +1,48 @@
+# FuelSOS local versions
+
+The original folder had no commits in its active Git repository. FuelSOS-Lab uses the supplied FuelSOS.bundle history. The parent remains the stable application. Run the following from a clean Lab checkout with the parent dependencies installed.
+
+```sh
+cd /Users/akshaysisodia/Developer/FuelSOS/FuelSOS-Lab
+git switch experiment/immersive-v4
+npm run lab
+```
+
+Open http://127.0.0.1:4174/ for stable V3. The local UI menu switches interfaces on the same simulated backend and local database. The historical Google integration requires its original external configuration. Restart the preview after edits.
+
+| Preview query | UI | Branch | Revision |
+|---|---|---|---|
+| ?ui=v1 | Cinematic | archive/cinematic-v1 | 3e5cd04 |
+| ?ui=v2 | Marketplace | archive/marketplace-v2 | 5a4f05c |
+| ?ui=early | Illustrated | archive/interactive-v3 | 7468ede |
+| ?ui=google | Google integration | archive/google-v3 | e7f11f4 |
+| ?ui=v3 | OpenStreetMap default | main | 7d05482 |
+| ?ui=v3 | Same UI plus original source images | backup/stable-v3 | 456b3bf |
+| ?ui=v4 | Immersive before icon cleanup | experiment/immersive-v4 ancestor | 63b9e48 |
+| ?ui=v4 | Immersive with transparent icons | experiment/immersive-v4 | a892a4b |
+
+## Restore without overwriting
+
+From FuelSOS-Lab run the desired line once to restore a separate checkout. To preview V4 before cleanup, stop the Lab server and run npm run lab from ../preview-before-icons. To return to stable in the current preview, open /.
+
+```sh
+git worktree add --detach ../preview-cinematic 3e5cd04
+git worktree add --detach ../preview-marketplace 5a4f05c
+git worktree add --detach ../preview-illustrated 7468ede
+git worktree add --detach ../preview-google e7f11f4
+git worktree add --detach ../preview-stable 7d05482
+git worktree add --detach ../preview-backup 456b3bf
+git worktree add --detach ../preview-before-icons 63b9e48
+git worktree add --detach ../preview-transparent a892a4b
+```
+
+For a complete local recovery including private configuration, use a secure temporary folder. Keep the archive and its contents private and outside Git.
+
+```sh
+cd /Users/akshaysisodia/Developer/FuelSOS/FuelSOS-Lab
+shasum -a 256 -c .private/SHA256 && restore=$(mktemp -d) && tar -xf .private/original.tar -C "$restore" && echo "$restore"
+```
+
+## Artwork
+
+V4 models originate in lab/v4/models.js and the town generator. The nine 192 × 192 lossless WebPs in lab/v4/icons use the original project sheet generated_images/exec-b5e8aa50-614d-4a3f-bd02-8bbebad96885.png. A generated transparency guide helped separate interior openings from light surfaces. Original colour pixels were used with edge decontamination and translucent shadows. The V4 entry alone remaps the service artwork. Run npm test for the dimension and alpha check.
