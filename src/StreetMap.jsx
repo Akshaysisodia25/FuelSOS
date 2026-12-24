@@ -224,6 +224,34 @@ export function StreetMap({
               : "Simulated providers on OpenStreetMap"
         }
       />
+      {job && status === "ready" && (
+        <div className="routeFocus">
+          {["Pickup", "Partner", "Full route"].map((name, index) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => {
+                const { map, car } = layers.current;
+                const animate = !matchMedia("(prefers-reduced-motion: reduce)")
+                  .matches;
+                if (index === 2)
+                  map.fitBounds([coords(places[origin]), [lat, lng]], {
+                    padding: [50, 50],
+                    maxZoom: 15,
+                    animate,
+                  });
+                else
+                  map.setView(index ? car.getLatLng() : [lat, lng], 16, {
+                    animate,
+                    duration: 0.45,
+                  });
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       {status === "loading" && (
         <span className="streetMessage" role="status">
           Loading streets…

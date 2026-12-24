@@ -1,0 +1,858 @@
+body:has(.immersive) {
+  padding: 0;
+  --ink: #1e272c;
+  --orange: #ff640e;
+  --soft: #f6f6f2;
+}
+.immersive {
+  color: var(--ink);
+  font-size: 14px;
+  background: #faf9f5;
+  min-height: 100svh;
+}
+.immersive button {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.immersive button:active {
+  scale: 0.975;
+}
+.worldbar,
+.vAccount,
+.vSwitch,
+.garageButton,
+.vPanel .vLocation,
+.vSearch,
+.mapBadge,
+.camera {
+  display: flex;
+  align-items: center;
+}
+.worldbar {
+  height: 78px;
+  background: white;
+  padding: 0 3vw;
+  justify-content: space-between;
+  position: relative;
+  z-index: 4;
+  border-bottom: 1px solid #19282b13;
+}
+.worldbar .vLogo {
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -1.3px;
+  gap: 0;
+}
+.vLogo span,
+.vPanel h1 span {
+  color: #f7600d;
+}
+.vLogo i {
+  display: grid;
+  place-items: center;
+  background: #ff620e;
+  width: 34px;
+  height: 36px;
+  border-radius: 13px 13px 13px 4px;
+  transform: skew(-7deg);
+  margin-right: 9px;
+}
+.vLogo svg {
+  color: white;
+  fill: white;
+  width: 22px;
+  height: 24px;
+}
+.vSwitch {
+  border-radius: 14px;
+  padding: 4px;
+  background: #f3f4f2;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 2px;
+}
+.vSwitch button,
+.vAccount button {
+  padding: 12px 17px;
+  border-radius: 11px;
+  white-space: nowrap;
+}
+.vSwitch button {
+  color: #596064;
+}
+.vSwitch button[aria-pressed="true"] {
+  color: #17242a;
+  background: #fff;
+  box-shadow: 0 1px 5px #13242b21;
+}
+.vSwitch button[aria-pressed="true"] svg,
+.vAccount button:first-child:hover {
+  color: #ed5b09;
+}
+.vAccount {
+  gap: 10px;
+}
+.vAccount button:last-child {
+  background: #20292e;
+  color: white;
+}
+.world {
+  position: relative;
+  --side: clamp(315px, 28vw, 380px);
+  --space: clamp(18px, 2.7vw, 50px);
+}
+.exploring .world {
+  height: calc(100svh - 78px);
+  min-height: 570px;
+  overflow: hidden;
+  background: #eee8dd;
+}
+.terrain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.engine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.showTown {
+  position: absolute;
+  inset: 0;
+  background: #e6e3d4 url("/town.webp") 50% 50% / cover no-repeat;
+}
+.engine canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  touch-action: none;
+}
+.live canvas {
+  opacity: 1;
+}
+.engine.live {
+  background-image: none;
+}
+.showTown .stopPin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  border-radius: 13px;
+  background: white;
+  box-shadow: 0 4px 15px #2b221935;
+  padding: 6px 13px 6px 6px;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    translate 0.22s cubic-bezier(0.2, 0.8, 0.35, 1.5);
+}
+.stopPin[hidden] {
+  display: none;
+}
+.stopPin:after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  border: 6px solid transparent;
+  border-top-color: white;
+  border-bottom: 0;
+}
+.stopPin i,
+.nearLink i {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #ff6414;
+  color: #fff;
+}
+.stopPin i svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.3;
+}
+.stopPin.stop2 i {
+  background: #197c66;
+}
+.stopPin.stop1 i {
+  background: #293740;
+}
+.stopPin:hover,
+.stopPin:focus-visible {
+  translate: 0 -6px;
+  background: #202b30;
+  color: white;
+}
+.stopPin:hover:after {
+  border-top-color: #202b30;
+}
+.stop0 {
+  left: 26%;
+  top: 37%;
+}
+.stop1 {
+  left: 77%;
+  top: 24%;
+}
+.stop2 {
+  left: 34%;
+  top: 14%;
+}
+.stop3 {
+  left: 65%;
+  top: 55%;
+}
+.mapBadge,
+.garageButton,
+.camera,
+.enable3d {
+  position: absolute;
+  z-index: 1;
+  background: white;
+  box-shadow: 0 2px 10px #24211420;
+  border-radius: 13px;
+}
+.mapBadge {
+  top: 22px;
+  right: 26px;
+  gap: 7px;
+  color: #37434a;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 13px;
+  border-radius: 9px;
+}
+.mapBadge svg {
+  width: 16px;
+  height: 16px;
+}
+.camera {
+  bottom: 26px;
+  right: 26px;
+  padding: 4px;
+  gap: 2px;
+}
+.camera button {
+  width: 37px;
+  height: 37px;
+  border-radius: 9px;
+}
+.camera button:hover,
+.garageButton button:hover {
+  background: #fff0e4;
+  color: #b54105;
+}
+.garageButton {
+  bottom: 26px;
+  left: calc(46% + var(--side) / 2);
+  transform: translateX(-50%);
+  padding: 4px;
+  gap: 3px;
+}
+.garageButton button {
+  padding: 12px 16px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.garageButton button + button {
+  background: #263237;
+  color: white;
+}
+.garageButton button svg:last-child:not(:first-child) {
+  width: 14px;
+}
+.engine .enable3d {
+  bottom: 12px;
+  right: 10px;
+  padding: 8px;
+  font-size: 12px;
+}
+.vPanel {
+  background: white;
+  border-radius: 23px;
+  box-shadow:
+    0 12px 38px #28323519,
+    0 2px 6px #1725320c;
+  width: var(--side);
+  padding: clamp(17px, 1.7vw, 26px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.exploring .vPanel {
+  position: absolute;
+  left: var(--space);
+  top: 50%;
+  transform: translateY(-50%);
+  max-height: calc(100% - 60px);
+}
+.vPanel .vLocation {
+  font-size: 13px;
+  justify-content: start;
+  max-width: 100%;
+  gap: 6px;
+}
+.vLocation span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vLocation svg:first-child {
+  color: #ef5c06;
+  stroke-width: 2.35;
+}
+.vLocation svg:last-child {
+  width: 15px;
+}
+.vPanel h1 {
+  font-size: clamp(25px, 2.2vw, 31px);
+  margin: 21px 0 16px;
+  letter-spacing: -0.05em;
+}
+.vSearch {
+  gap: 8px;
+  border: 1px solid #e5e6e1;
+  background: #f8f9f7;
+  border-radius: 12px;
+  padding: 0 13px;
+  height: 46px;
+  color: #6a7378;
+}
+.vSearch:focus-within {
+  outline: 2px solid #ff7d39;
+}
+.vSearch input {
+  width: 100%;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 14px;
+  min-width: 0;
+  color: #222;
+}
+.vPanel .vOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 17px 0 6px;
+  gap: 6px;
+  overflow: visible;
+}
+.vPanel .vOptions button {
+  padding: 6px 2px 9px;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+  border-radius: 13px;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  border: 1px solid transparent;
+  white-space: normal;
+  min-width: 0;
+  gap: 4px;
+  line-height: 1.2;
+}
+.vPanel .vOptions button:hover,
+.vPanel .vOptions button:focus-visible {
+  background: #fff5ea;
+  border-color: #ffe2cb;
+  color: #a03800;
+}
+.vPanel .vOptions .art {
+  width: clamp(48px, 7.8vh, 72px);
+  max-width: 100%;
+}
+.vPanel .viewAll {
+  width: 100%;
+  padding: 9px;
+  color: #af3f00;
+  font-size: 13px;
+}
+.viewAll[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.vPanel .nearLink {
+  margin: 12px 0 16px;
+  text-align: left;
+  border-top: 1px solid #ebede9;
+  justify-content: flex-start;
+  padding: 16px 0 0;
+  width: 100%;
+  gap: 10px;
+}
+.nearLink i {
+  width: 37px;
+  height: 37px;
+  color: #206b55;
+  background: #e2f1e6;
+}
+.nearLink small {
+  display: block;
+  color: #667171;
+  font-size: 11px;
+  margin-top: 3px;
+  font-weight: 450;
+}
+.nearLink > svg,
+.emergencyV svg:last-child {
+  margin-left: auto;
+}
+.emergencyV {
+  width: 100%;
+  background: #ff6715;
+  color: #201a14;
+  padding: 14px;
+  border-radius: 12px;
+}
+.emergencyV:hover {
+  background: #ff8037;
+}
+.vPanel > small {
+  font-size: 11px;
+  display: block;
+  margin-top: 12px;
+  color: #626765;
+}
+.booking .world {
+  display: flex;
+  align-items: flex-start;
+  gap: 36px;
+  padding: 38px 4%;
+  max-width: 1480px;
+  margin: auto;
+}
+.realPlaces {
+  min-width: 0;
+  flex: 1;
+}
+.realPlaces #nearby {
+  margin-top: 0;
+  padding-top: 4px;
+}
+.realPlaces .partnerV {
+  margin-top: 25px;
+}
+.realPlaces .mapLayout {
+  grid-template-columns: minmax(0, 1fr) minmax(243px, 42%);
+}
+.realPlaces .providers button img {
+  max-height: 135px;
+}
+.showCar {
+  height: 185px;
+  background: #f6f5ef;
+  border-radius: 14px;
+  margin-top: 12px;
+}
+.showCar .spinCar {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 36px;
+  padding: 8px;
+  background: white;
+  border-radius: 10px;
+}
+.simpleCar {
+  position: absolute;
+  left: 35%;
+  width: 30%;
+  height: 80%;
+  top: 10%;
+  color: #e85b0b;
+}
+.vGarage > div:not(.engine) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+  gap: 4px;
+}
+.vGarage button {
+  margin: 0;
+  width: auto;
+  padding: 8px;
+}
+.vGarage .models button {
+  padding: 8px 4px;
+  font-size: 12px;
+  flex: 1;
+  border-radius: 8px;
+}
+.models button[aria-pressed="true"] {
+  background: #fff0e1;
+  color: #ab3c00;
+}
+@media (min-width: 901px) {
+  .showTown {
+    left: 0;
+    width: 100%;
+  }
+  .showTown:not(.live) {
+    background-position: right center;
+    background-size: calc(100% - var(--side)) 100%;
+  }
+  .showTown.live {
+    left: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 1020px) {
+  .vAccount button span {
+    display: none;
+  }
+  .garageButton {
+    left: calc(var(--side) + 165px);
+  }
+}
+@media (max-width: 900px) {
+  .worldbar {
+    height: 68px;
+    padding: 0 16px;
+  }
+  .worldbar .vLogo {
+    font-size: 22px;
+  }
+  .vSwitch button,
+  .vAccount button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .vAccount {
+    gap: 0;
+  }
+  .world {
+    --side: 290px;
+  }
+  .exploring .world {
+    height: calc(100svh - 68px);
+  }
+  .vPanel .vOptions .art {
+    width: 51px;
+  }
+  .booking .world {
+    padding: 20px;
+    gap: 16px;
+  }
+  .realPlaces .mapLayout {
+    display: block;
+  }
+  .realPlaces .providers {
+    grid-template-columns: 1fr;
+  }
+  .camera {
+    flex-direction: column;
+    right: 12px;
+    bottom: 84px;
+  }
+  .garageButton {
+    left: calc(50% + 140px);
+  }
+}
+@media (max-width: 700px) {
+  .worldbar {
+    height: 102px;
+    align-items: flex-start;
+    padding-top: 10px;
+  }
+  .worldbar .vLogo {
+    height: 36px;
+  }
+  .vSwitch {
+    top: 54px;
+    width: 94%;
+    justify-content: stretch;
+    padding: 3px;
+  }
+  .vSwitch button {
+    flex: 1;
+    padding: 8px;
+  }
+  .exploring .world {
+    height: auto;
+    overflow: visible;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+  .world .terrain {
+    position: relative;
+    height: clamp(335px, 48svh, 465px);
+    order: 0;
+  }
+  .exploring .vPanel,
+  .booking .vPanel {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: 100%;
+    margin-top: -16px;
+    padding: 19px 18px 44px;
+    max-height: none;
+    order: 2;
+    overflow: visible;
+  }
+  .vPanel h1 {
+    margin: 15px 0 12px;
+    font-size: 28px;
+  }
+  .vPanel .vOptions .art {
+    width: 62px;
+  }
+  .vPanel .vOptions {
+    margin-top: 8px;
+  }
+  .vPanel .emergencyV {
+    position: fixed;
+    top: 9px;
+    right: 144px;
+    padding: 10px;
+    width: auto;
+    font-size: 0;
+    gap: 0;
+    z-index: 7;
+  }
+  .emergencyV svg:last-child {
+    display: none;
+  }
+  .garageButton {
+    bottom: auto;
+    top: calc(clamp(335px, 48svh, 465px) - 72px);
+    left: 50%;
+    padding: 3px;
+  }
+  .garageButton button {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .mapBadge {
+    top: 7px;
+    right: 8px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+  .camera {
+    bottom: 76px;
+    right: 5px;
+    padding: 2px;
+    gap: 0;
+  }
+  .camera button {
+    width: 30px;
+    height: 32px;
+  }
+  .camera button:nth-child(-n + 2) {
+    display: none;
+  }
+  .showTown .stopPin {
+    font-size: 11px;
+    padding: 4px 7px 4px 4px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  .stopPin i {
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
+  }
+  .stopPin i svg {
+    width: 14px;
+  }
+  .booking .world {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+  .booking .vPanel {
+    margin: 0;
+    order: 0;
+    padding-bottom: 16px;
+  }
+  .realPlaces {
+    width: 100%;
+    padding: 14px 18px 70px;
+  }
+  .booking .vPanel:has(+ .realPlaces .mapLayout) {
+    order: 2;
+  }
+  body:has(.immersive) #ui-lab {
+    bottom: 6px;
+  }
+}
+.fuelMeter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  margin: 14px 0;
+  color: #485659;
+}
+.fuelMeter div {
+  flex: 1;
+  background: #eaeae5;
+  height: 14px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.fuelMeter i {
+  height: 100%;
+  display: block;
+  background: #f96716;
+  transition: width 0.38s cubic-bezier(0.22, 0.85, 0.3, 1.06);
+}
+.fuelMeter b {
+  min-width: 50px;
+  text-align: right;
+}
+.account .motionSample {
+  position: relative;
+  width: 100%;
+  background: #f7f7f3;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.motionSample .art {
+  width: 80px;
+}
+.motionSample > svg {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+.motionSample span {
+  width: 88px;
+  height: 10px;
+  background: #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.motionSample span:after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #208165;
+}
+.routeFocus {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+.routeFocus button {
+  font-size: 12px;
+  margin: 0;
+  padding: 8px;
+  background: white;
+  flex: 1;
+  border-radius: 8px;
+}
+.track progress {
+  height: 6px;
+  width: 100%;
+  accent-color: #f97316;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motionSample.s1 .art {
+    animation: tow 0.85s ease-out;
+  }
+  .motionSample.s2 .art {
+    animation: tire 0.78s ease-out;
+  }
+  .motionSample.s4 .art,
+  .motionSample.s5 .art {
+    animation: repair 0.64s ease-out;
+  }
+  .motionSample.s7 .art,
+  .motionSample.s8 .art {
+    animation: arrive 0.42s ease-out;
+  }
+  .motionSample span:after {
+    animation: power 1.2s ease-out;
+  }
+  .vOptions button,
+  .wizard form,
+  .realPlaces {
+    animation: arrive 0.25s ease-out;
+  }
+  @keyframes power {
+    from {
+      width: 1%;
+    }
+    to {
+      width: 100%;
+    }
+  }
+  @keyframes tow {
+    from {
+      transform: translateX(-135%);
+    }
+  }
+  @keyframes tire {
+    from {
+      transform: rotate(-230deg);
+    }
+  }
+  @keyframes repair {
+    25% {
+      transform: rotate(13deg);
+    }
+    65% {
+      transform: rotate(-10deg);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.45;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 700px) {
+  body:has(.immersive) #ui-lab {
+    top: 107px;
+    bottom: auto;
+    left: 5px;
+  }
+  body:has(.booking) #ui-lab {
+    top: auto;
+    bottom: 3px;
+  }
+  .vPanel .emergencyV {
+    font-size: 0;
+  }
+  .showTown .enable3d {
+    bottom: 90px;
+    right: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .worldbar .vLogo {
+    font-size: 19px;
+  }
+  .vAccount button {
+    padding: 8px;
+  }
+  .vPanel .emergencyV {
+    right: 124px;
+    padding: 8px;
+  }
+  .vPanel .vOptions button {
+    font-size: 11px;
+  }
+  .showTown .stopPin {
+    font-size: 10px;
+  }
+}

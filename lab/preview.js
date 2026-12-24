@@ -1,0 +1,122 @@
+import { gzipSync } from "node:zlib";
+import { createServer } from "node:http";
+import { execFileSync } from "node:child_process";
+import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+const root = fileURLToPath(new URL("../", import.meta.url));
+process.chdir(root);
+const versions = {
+  v1: "3e5cd04",
+  v2: "5a4f05c",
+  early: "7468ede",
+  google: "e7f11f4",
+  v3: "7d05482",
+  v4: null,
+};
+const files = new Map();
+const mime = {
+  js: "text/javascript",
+  css: "text/css",
+  webp: "image/webp",
+  glb: "model/gltf-binary",
+  woff2: "font/woff2",
+  png: "image/png",
+};
+function add(name, buffer) {
+  files.set("/" + name, {
+    body: buffer,
+    gzip: gzipSync(buffer),
+    type: mime[name.split(".").pop()],
+  });
+}
+for (const [name, commit] of Object.entries(versions)) {
+  const dir = commit ? mkdtempSync(join(tmpdir(), "fs-ui-")) : root;
+  try {
+    if (commit) {
+      const data = execFileSync(
+        "git",
+        ["archive", commit, "src", "public", "matching.js"],
+        { maxBuffer: 12000000 },
+      );
+      execFileSync("tar", ["-xf", "-", "-C", dir], { input: data });
+    }
+    const output = await build({
+      entryPoints: [join(dir, commit ? "src/main.jsx" : "lab/v4/main.jsx")],
+      bundle: true,
+      write: false,
+      outdir: "dist",
+      nodePaths: [resolve("node_modules"), resolve("../node_modules")],
+      minify: true,
+      jsx: "automatic",
+      external: ["/road.webp", "/town.webp"],
+      loader: { ".png": "dataurl" },
+      format: "esm",
+      splitting: true,
+      chunkNames: name + "-[hash]",
+    });
+    for (const file of output.outputFiles)
+      add(
+        file.path
+          .split("/")
+          .pop()
+          .replace("main.", name + "."),
+        file.contents,
+      );
+    for (const asset of ["road", "rescue", ...["shop1", "shop2", "shop3"]]) {
+      const p = join(dir, "public", asset + ".webp");
+      if (existsSync(p) && ["road", "rescue"].includes(asset))
+        add(asset + ".webp", readFileSync(p));
+    }
+  } finally {
+    if (commit) rmSync(dir, { recursive: true, force: true });
+  }
+}
+for (let i = 0; i < 6; i++)
+  add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
+for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
+  if (existsSync("lab/" + name))
+    add(name.split("/").pop(), readFileSync("lab/" + name));
+if (process.argv.includes("--check")) {
+  console.log("Compiled all UI versions");
+  process.exit(0);
+}
+// Run from the stable workspace so all UIs share its original env, assets and SQLite file.
+process.chdir(resolve(".."));
+const { handle } = await import("../../app.js");
+const port = Number(process.env.FUELSOS_PORT || 4174);
+createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const asset = files.get(url.pathname);
+  if (asset && req.method === "GET") {
+    const gzip = /\bgzip\b/.test(req.headers["accept-encoding"]);
+    if (gzip) res.setHeader("Content-Encoding", "gzip");
+    return res
+      .writeHead(200, {
+        "Content-Type": asset.type,
+        "Cache-Control": "no-cache",
+        Vary: "Accept-Encoding",
+      })
+      .end(gzip ? asset.gzip : asset.body);
+  }
+  if (url.pathname === "/" && req.method === "GET") {
+    const version = url.searchParams.get("ui");
+    const ui = Object.hasOwn(versions, version) ? version : "v3";
+    const end = res.end.bind(res);
+    res.end = (data) =>
+      end(
+        String(data)
+          .replaceAll("/main.", "/" + ui + ".")
+          .replace(
+            "</body>",
+            '<link rel="stylesheet" href="/switch.css"><script type="module" src="/switch.js"></script></body>',
+          ),
+      );
+    req.url = "/";
+  }
+  return handle(req, res);
+}).listen(port, "127.0.0.1", () =>
+  console.log("Preview http://127.0.0.1:" + port + "/?ui=v4"),
+);

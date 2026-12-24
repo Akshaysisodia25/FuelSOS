@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { Extras } from "../lab/v4/context.js";
 import { Pickup, MapsLink } from "./Pickup.jsx";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -30,21 +32,25 @@ export function Booking({
   timing,
   busy,
   track,
+  guest,
+  resume,
 }) {
-  const [step, advance] = useState(0);
+  const { Garage, Meter } = useContext(Extras);
+  const [step, advance] = useState(resume ? 1 : 0);
   const [unconfirmed, pendingPickup] = useState(false);
   const [trip, update] = useState(() => ({
     service: initial,
     location: pickup,
     point,
     mode: initial === 8 ? "Scheduled" : timing,
+    ...resume?.trip,
     vehicle: state.vehicles[0]?.id || 0,
     unit: "L",
     amount: 1,
     fuel: "Petrol",
   }));
   const [newVehicle, describe] = useState("");
-  const [appointment, schedule] = useState("");
+  const [appointment, schedule] = useState(resume?.appointment ?? "");
   const [match, setMatch] = useState();
   const [chosen, choose] = useState(preferred);
   const heading = useRef();
@@ -59,6 +65,7 @@ export function Booking({
   async function next(e) {
     e.preventDefault();
     if (busy || (step === 2 && unconfirmed)) return;
+    if (guest) return guest({ trip, appointment });
     if (step === 1 && !vehicle) {
       const added = await act("vehicle", { name: newVehicle });
       if (!added) return;
@@ -163,6 +170,7 @@ export function Booking({
                 </label>
               </div>
               <p>{services[service][1]}</p>
+              {Meter && <Meter {...{ amount, max, unit, service }} />}
               {service === 7 && (
                 <strong>Injured or in danger? Call 112 first.</strong>
               )}
@@ -259,6 +267,7 @@ export function Booking({
                   </select>
                 </label>
               )}
+              {!vehicle && Garage && <Garage choose={describe} initial={0} />}{" "}
               {!vehicle && (
                 <label>
                   Add your vehicle
@@ -372,7 +381,7 @@ export function Booking({
                 {busy
                   ? "Please wait…"
                   : [
-                      "Choose vehicle",
+                      guest ? "Sign in to choose vehicle" : "Choose vehicle",
                       "Confirm pickup",
                       "Find providers",
                       "Review price",

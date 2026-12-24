@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { Extras } from "../lab/v4/context.js";
 import { GoogleLogin } from "./Google.jsx";
 import { services } from "./catalog.js";
 import { places } from "./places.js";
@@ -24,6 +26,9 @@ export default function Account({
   mode,
   onUser,
 }) {
+  const { Garage } = useContext(Extras);
+  const [resume, save] = useState(null);
+  const [draft, fill] = useState("");
   const [role, setRole] = useState(
     initial === "provider" ? "provider" : "customer",
   );
@@ -44,7 +49,10 @@ export default function Account({
       setState(result);
       onUser(result?.user || null);
 
-      if (action === "logout") signUp(false);
+      if (action === "logout") {
+        save(null);
+        signUp(false);
+      }
       if (result?.notice) warn(result.notice);
       return result;
     } catch (e) {
@@ -82,7 +90,17 @@ export default function Account({
   return (
     <div className="account" aria-busy={busy}>
       {error && <p role="alert">{error}</p>}
-      {!state ? (
+      {!state && Garage && initial === "book" && !resume ? (
+        <Booking
+          guest={save}
+          state={{ vehicles: [] }}
+          initial={service}
+          point={point}
+          pickup={pickup}
+          timing={mode}
+          preferred={preferred}
+        />
+      ) : !state ? (
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -95,8 +113,11 @@ export default function Account({
           <h2>{register ? "Create an account" : "Sign in"}</h2>
           {initial === "book" && (
             <p>
-              {services[service][0]} · {(point ?? places[pickup])[0]}
-              {service === 7 ? " · In danger? Call 112 first." : ""}
+              {services[resume?.trip.service ?? service][0]} ·{" "}
+              {(point ?? places[pickup])[0]}
+              {(resume?.trip.service ?? service) === 7
+                ? " · In danger? Call 112 first."
+                : ""}
             </p>
           )}
           <label>
@@ -177,6 +198,7 @@ export default function Account({
               {view !== "book" && (
                 <>
                   <h3>My garage</h3>
+                  {Garage && <Garage choose={fill} initial={0} />}
                   {state.vehicles.map((v) => (
                     <div className="row" key={v.id}>
                       {v.name}
@@ -190,12 +212,15 @@ export default function Account({
                       e.preventDefault();
                       act("vehicle", { name: e.target.elements.vehicle.value });
                       e.target.reset();
+                      fill("");
                     }}
                   >
                     <label>
                       Vehicle
                       <input
                         name="vehicle"
+                        value={draft}
+                        onChange={(e) => fill(e.target.value)}
                         placeholder="e.g. Honda Activa"
                         required
                         maxLength={80}
@@ -207,6 +232,7 @@ export default function Account({
               )}
               {view === "book" && (
                 <Booking
+                  resume={resume}
                   point={point}
                   state={state}
                   act={act}

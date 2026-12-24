@@ -111,6 +111,7 @@ export function LocalMap({ point, pickup, offers = [], active, onSelect }) {
   );
 }
 export function Discovery({
+  startMap = false,
   point,
   offers,
   pickup,
@@ -119,7 +120,7 @@ export function Discovery({
   inspect,
   names,
 }) {
-  const [map, setMap] = useState(false);
+  const [map, setMap] = useState(startMap);
   const [sort, sortBy] = useState("Recommended");
   const [selected, highlight] = useState(null);
   const ranked = [...offers];
@@ -285,6 +286,11 @@ export function Tracking({ job }) {
               : job.state}
         </span>
       </div>
+      <progress
+        aria-label="Simulated journey progress"
+        value={Math.max(0, Math.min(1, progress))}
+        max={1}
+      />
       <StreetMap place={pickupPlace(job)} job={job}>
         <div className="localmap">
           <Streets />

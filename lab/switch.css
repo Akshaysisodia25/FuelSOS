@@ -1,0 +1,40 @@
+#ui-lab {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  background: #fff;
+  color: #223035;
+  z-index: 1100;
+  border: 1px solid #deded8;
+  box-shadow: 0 3px 12px #0001;
+  border-radius: 10px;
+  overflow: hidden;
+  font: 600 12px/1.4 system-ui;
+}
+#ui-lab summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  letter-spacing: 1px;
+  font-size: 11px;
+}
+#ui-lab a {
+  display: block;
+  text-decoration: none;
+  color: #252829;
+  padding: 10px 16px;
+}
+#ui-lab a:hover,
+#ui-lab a[aria-current] {
+  background: #fff0e3;
+  color: #9d4100;
+}
+@media (max-width: 700px) {
+  #ui-lab {
+    bottom: 76px;
+    left: 6px;
+  }
+  #ui-lab summary {
+    font-size: 9px;
+    padding: 6px;
+  }
+}
