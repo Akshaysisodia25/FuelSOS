@@ -733,14 +733,14 @@ body:has(.immersive) {
   right: 14px;
   top: 14px;
 }
-.motionSample span {
+.motionSample .chargeBar {
   width: 88px;
   height: 10px;
   background: #ddd;
   border-radius: 4px;
   overflow: hidden;
 }
-.motionSample span:after {
+.motionSample .chargeBar:after {
   content: "";
   display: block;
   height: 100%;
@@ -779,7 +779,7 @@ body:has(.immersive) {
   .motionSample.s8 .art {
     animation: arrive 0.42s ease-out;
   }
-  .motionSample span:after {
+  .motionSample .chargeBar:after {
     animation: power 1.2s ease-out;
   }
   .vOptions button,
@@ -861,4 +861,18 @@ body:has(.immersive) {
 .art img {
   mix-blend-mode: normal;
   filter: none;
+}
+
+.serviceChoice .art,
+.motionSample .art {
+  flex-shrink: 0;
+  aspect-ratio: 1;
+}
+.art > .serviceFallback {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 18%;
+  color: #c54b0b;
 }

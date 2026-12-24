@@ -1,3 +1,4 @@
+import { serviceIcons } from "./v4/serviceIcons.js";
 import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
@@ -46,6 +47,20 @@ for (const [name, commit] of Object.entries(versions)) {
     const output = await build({
       entryPoints: [join(dir, commit ? "src/main.jsx" : "lab/v4/main.jsx")],
       bundle: true,
+      // Resolve the shared booking form's artwork only in the experimental build.
+      plugins:
+        name === "v4"
+          ? [
+              {
+                name: "v4-artwork",
+                setup(builder) {
+                  builder.onResolve({ filter: /^\.\/Artwork\.jsx$/ }, () => ({
+                    path: join(root, "lab/v4/Artwork.jsx"),
+                  }));
+                },
+              },
+            ]
+          : [],
       write: false,
       outdir: "dist",
       nodePaths: [resolve("node_modules"), resolve("../node_modules")],
@@ -74,8 +89,8 @@ for (const [name, commit] of Object.entries(versions)) {
     if (commit) rmSync(dir, { recursive: true, force: true });
   }
 }
-for (let i = 0; i < 9; i++)
-  add("v4-service" + i + ".webp", readFileSync("lab/v4/icons/service" + i + ".webp"));
+for (const { file, url } of serviceIcons)
+  add(url.slice(1), readFileSync(join("lab/v4/icons", file)));
 for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])

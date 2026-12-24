@@ -28,7 +28,7 @@ import {
   Route,
   BriefcaseBusiness,
 } from "lucide-react";
-import { ServiceArt } from "../../src/Artwork.jsx";
+import { ServiceArt } from "./Artwork.jsx";
 import { Discovery } from "../../src/Discovery.jsx";
 import { services } from "../../src/catalog.js";
 import { stops, types } from "./layout.js";
@@ -209,13 +209,13 @@ export function Meter({ amount, max, unit, service }) {
   return (
     <button
       type="button"
-      key={rev}
+      key={service + ":" + rev}
       className={"motionSample s" + service}
       aria-label={"Replay " + services[service][0] + " animation"}
       onClick={() => setRev(rev + 1)}
     >
       <ServiceArt index={service} />
-      {[3, 6].includes(service) && <span />}
+      {[3, 6].includes(service) && <span className="chargeBar" />}
       <RotateCw />
     </button>
   );

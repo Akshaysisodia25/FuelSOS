@@ -1,3 +1,4 @@
+import { serviceIcons } from "./v4/serviceIcons.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -43,9 +44,12 @@ test("archived interfaces and experimental entry compile", () => {
 });
 
 test("each V4 service has a 192px lossless WebP with alpha", () => {
-  assert.equal(services.length, 9);
+  assert.equal(serviceIcons.length, 9);
+  assert.equal(new Set(serviceIcons.map((icon) => icon.url)).size, 9);
   services.forEach((_, i) => {
-    const data = readFileSync(new URL(`./v4/icons/service${i}.webp`, import.meta.url));
+    const { file, url } = serviceIcons[i];
+    assert.equal(url, "/v4-service" + i + ".webp");
+    const data = readFileSync(new URL("./v4/icons/" + file, import.meta.url));
     assert.equal(data.toString("ascii", 8, 16), "WEBPVP8L");
     const header = data.readUInt32LE(21);
     assert.equal((header & 16383) + 1, 192);
