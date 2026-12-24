@@ -74,6 +74,8 @@ for (const [name, commit] of Object.entries(versions)) {
     if (commit) rmSync(dir, { recursive: true, force: true });
   }
 }
+for (let i = 0; i < 9; i++)
+  add("v4-service" + i + ".webp", readFileSync("lab/v4/icons/service" + i + ".webp"));
 for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])

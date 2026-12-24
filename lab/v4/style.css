@@ -856,3 +856,9 @@ body:has(.immersive) {
     font-size: 10px;
   }
 }
+
+/* V4 artwork has native alpha. Keep the source colours on every surface. */
+.art img {
+  mix-blend-mode: normal;
+  filter: none;
+}

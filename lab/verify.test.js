@@ -41,3 +41,15 @@ test("archived interfaces and experimental entry compile", () => {
   });
   assert.match(output, /Compiled all UI versions/);
 });
+
+test("each V4 service has a 192px lossless WebP with alpha", () => {
+  assert.equal(services.length, 9);
+  services.forEach((_, i) => {
+    const data = readFileSync(new URL(`./v4/icons/service${i}.webp`, import.meta.url));
+    assert.equal(data.toString("ascii", 8, 16), "WEBPVP8L");
+    const header = data.readUInt32LE(21);
+    assert.equal((header & 16383) + 1, 192);
+    assert.equal(((header >>> 14) & 16383) + 1, 192);
+    assert.equal((header >>> 28) & 1, 1);
+  });
+});
