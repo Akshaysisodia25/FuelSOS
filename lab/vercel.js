@@ -1,0 +1,91 @@
+// Build an isolated temporary V4 simulation. Never deploy the workspace itself.
+import { build } from "esbuild";
+import {
+  readFileSync,
+  mkdirSync,
+  writeFileSync,
+  mkdtempSync,
+  copyFileSync,
+} from "node:fs";
+import { join } from "node:path";
+
+export async function stage(files) {
+  mkdirSync(".private", { recursive: true });
+  const dir = mkdtempSync(".private/vercel-");
+  const out = join(dir, "public");
+  mkdirSync(out);
+  mkdirSync(join(dir, "api"));
+  for (const [path, asset] of files) {
+    if (/^\/(v4[.-]|car\d\.glb$|town\.webp$)/.test(path))
+      writeFileSync(join(out, path), asset.body);
+  }
+  for (const f of ["dist/leaflet.js", "LICENSE"])
+    copyFileSync(
+      "node_modules/leaflet/" + f,
+      join(out, f === "LICENSE" ? "leaflet-license.txt" : "leaflet.js"),
+    );
+  const html = readFileSync("public/index.html", "utf8")
+    .replaceAll("/main.", "/v4.")
+    .replace("</head>", '<link rel="icon" href="/v4-service0.webp"></head>');
+  writeFileSync(join(out, "index.html"), html);
+  writeFileSync(
+    join(dir, "package.json"),
+    JSON.stringify({
+      private: true,
+      type: "module",
+      engines: { node: "24.x" },
+    }),
+  );
+  writeFileSync(
+    join(dir, "vercel.json"),
+    JSON.stringify({
+      outputDirectory: "public",
+      rewrites: [{ source: "/api/:action*", destination: "/api/handler" }],
+      headers: [
+        {
+          source: "/(.*)",
+          headers: [
+            { key: "X-Content-Type-Options", value: "nosniff" },
+            { key: "X-Frame-Options", value: "DENY" },
+            { key: "X-Robots-Tag", value: "noindex" },
+            {
+              key: "Referrer-Policy",
+              value: "strict-origin-when-cross-origin",
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  await build({
+    entryPoints: ["lab/hosted-api.js"],
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    target: "node24",
+    outfile: join(dir, "api/handler.js"),
+    plugins: [
+      {
+        name: "hosted-transport",
+        setup(builder) {
+          builder.onLoad({ filter: /\/api\.js$/ }, ({ path }) => {
+            const local = readFileSync(path, "utf8");
+            const origin =
+              /req\.headers\.origin ===\s*"http:\/\/127\.0\.0\.1:"[^;]+?"Invalid origin"/;
+            if (!origin.test(local) || !local.includes("Path=/; HttpOnly"))
+              throw Error("Check hosted origin and cookie handling");
+            return {
+              contents: local
+                .replace(
+                  origin,
+                  'req.headers.origin === "https://" + req.headers.host, "Invalid origin"',
+                )
+                .replace("Path=/; HttpOnly", "Path=/; Secure; HttpOnly"),
+            };
+          });
+        },
+      },
+    ],
+  });
+  console.log(dir);
+}
