@@ -38,3 +38,7 @@ Updated all six vehicles, preserving V4 and the city layout. Checked fleet bound
 ## V5 night mode · 28 December 2026
 
 Added opt-in local theme persistence, an animated moonlight transition, baked street lighting sampled by buildings and moving vehicles, vehicle-mounted beams, illuminated windows, dark booking panels and a Blender night fallback. No changes to V4 files, APIs or storage schema. Build and 25 tests passed. Checked desktop, tablet and mobile browser layouts, fuel dialog, garage, daylight restoration and reload persistence. The night mode test covers six vehicle types, event cleanup and reduced-motion switching.
+
+## Isolated V5 deployment build
+
+Run `node lab/preview.js --vercel-v5` from FuelSOS-Lab. Deploy only the generated directory printed on stdout. The hosted root loads V5 without the lab switcher. It uses the temporary in-memory simulation handler, with Google sign-in disabled and no local database or environment files. Data can reset between requests. The original --vercel build still produces V4.

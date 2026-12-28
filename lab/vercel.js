@@ -1,4 +1,4 @@
-// Build an isolated temporary V4 simulation. Never deploy the workspace itself.
+// Build an isolated temporary simulation. Never deploy the workspace itself.
 import { build } from "esbuild";
 import {
   readFileSync,
@@ -9,15 +9,18 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-export async function stage(files) {
+export async function stage(files, version = "v4") {
   mkdirSync(".private", { recursive: true });
   const dir = mkdtempSync(".private/vercel-");
   const out = join(dir, "public");
   mkdirSync(out);
   mkdirSync(join(dir, "api"));
+  const assets =
+    version === "v5"
+      ? /^\/(v5[.-]|v4-.*\.webp$|district\.webp$|night\.webp$|type\.woff2$)/
+      : /^\/(v4[.-]|car\d\.glb$|town\.webp$)/;
   for (const [path, asset] of files) {
-    if (/^\/(v4[.-]|car\d\.glb$|town\.webp$)/.test(path))
-      writeFileSync(join(out, path), asset.body);
+    if (assets.test(path)) writeFileSync(join(out, path), asset.body);
   }
   for (const f of ["dist/leaflet.js", "LICENSE"])
     copyFileSync(
@@ -25,7 +28,7 @@ export async function stage(files) {
       join(out, f === "LICENSE" ? "leaflet-license.txt" : "leaflet.js"),
     );
   const html = readFileSync("public/index.html", "utf8")
-    .replaceAll("/main.", "/v4.")
+    .replaceAll("/main.", "/" + version + ".")
     .replace("</head>", '<link rel="icon" href="/v4-service0.webp"></head>');
   writeFileSync(join(out, "index.html"), html);
   writeFileSync(

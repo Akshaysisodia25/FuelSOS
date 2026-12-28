@@ -10,7 +10,11 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
-const hosted = process.argv.includes("--vercel");
+const hosted = process.argv.includes("--vercel-v5")
+  ? "v5"
+  : process.argv.includes("--vercel")
+    ? "v4"
+    : null;
 const versions = {
   v1: "3e5cd04",
   v2: "5a4f05c",
@@ -53,7 +57,7 @@ for (const [key, image] of Object.entries(providerImages))
   registerImage(key, "public", image);
 
 for (const [name, commit] of Object.entries(versions)) {
-  if (hosted && name !== "v4") continue;
+  if (hosted && name !== hosted) continue;
   const dir = commit ? mkdtempSync(join(tmpdir(), "fs-ui-")) : root;
   try {
     if (commit) {
@@ -135,7 +139,7 @@ for (const [name, commit] of Object.entries(versions)) {
 }
 for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
-if (!hosted) {
+if (hosted !== "v4") {
   add("district.webp", readFileSync("lab/v5/district.webp"));
   add("night.webp", readFileSync("lab/v5/night.webp"));
   for (let i = 0; i < 6; i++)
@@ -145,7 +149,7 @@ for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
 if (hosted) {
-  await (await import("./vercel.js")).stage(files);
+  await (await import("./vercel.js")).stage(files, hosted);
   process.exit(0);
 }
 if (process.argv.includes("--check")) {
