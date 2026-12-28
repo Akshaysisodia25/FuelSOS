@@ -54,3 +54,7 @@ Limits include illustrative routes, inventory and guarantees, local-only family 
 ### 2026-12-28 · V6 standalone hosting
 
 Run `node lab/preview.js --vercel-v6` to prepare an isolated V6 project. Upload only the generated directory contents to a new Vercel project. This manual release does not track future branch pushes. V5 remains at 4c3253e. Tested the packaged function with a simulated flat tyre and a cross-origin rejection. All 30 tests and the version compiler passed.
+
+### 2026-12-28 · V6 live check and Android first pass
+
+Verified https://fuelsos-v6-demo.vercel.app/ serves the V6 bundle and Copilot. Hosted keyword diagnosis, temporary quote creation and closing returned 200. V5 remains separate. Added an Android-first Expo SDK 58 project in mobile on mobile/android-expo for F16–F18 symptom suggestions, provider comparison and a simulated quote through completion. Checked all nine icons at 390 px and completed a simulated flat tyre request in the local web preview. The Android export compiles. No APK or physical device verification yet. See mobile/README.md for setup and boundaries.
