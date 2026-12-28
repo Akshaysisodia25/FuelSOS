@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -156,4 +156,55 @@ if (!isMainThread) {
       }
     },
   );
+}
+
+if (isMainThread) {
+  test("F06 and Q05 retain scheduled jobs across restart, restore and replay", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "fuel-restore-"));
+    const original = join(dir, "original.sqlite");
+    const backup = join(dir, "restored.sqlite");
+    let api;
+    t.after(() => {
+      api?.close();
+      rmSync(dir, { recursive: true });
+    });
+    api = createAPI(original);
+    const token = api.execute("register", {
+      email: "restore@example.test",
+      password: randomUUID(),
+      role: "customer",
+    }).session;
+    const call = (action, data = {}) => api.execute(action, data, token);
+    call("vehicle", { name: "Test car" });
+    const trip = {
+      vehicle: 1,
+      mode: "Scheduled",
+      service: 1,
+      location: 0,
+      time: Date.now() + 3600000,
+    };
+    const offer = call("search", trip).match.offers[0];
+    let request;
+    for (let i = 0; i < 10; i++) {
+      request = {
+        ...trip,
+        total: offer.total,
+        provider: offer.id,
+        key: randomUUID(),
+      };
+      call("book", request);
+    }
+    const expected = call("state").jobs;
+    assert.equal(expected.length, 10);
+    api.close();
+    api = undefined;
+    copyFileSync(original, backup);
+    for (const path of [original, backup]) {
+      api = createAPI(path);
+      assert.deepEqual(call("state").jobs, expected);
+      assert.deepEqual(call("book", request).jobs, expected);
+      api.close();
+      api = undefined;
+    }
+  });
 }
