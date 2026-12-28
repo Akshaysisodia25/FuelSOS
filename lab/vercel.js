@@ -16,7 +16,9 @@ export async function stage(files, version = "v4") {
   mkdirSync(out);
   mkdirSync(join(dir, "api"));
   const assets =
-    version === "v5"
+    version === "v6"
+      ? /^\/(v6[.-]|v5-car\d\.glb$|v4-.*\.webp$|district\.webp$|night\.webp$|type\.woff2$)/
+      : version === "v5"
       ? /^\/(v5[.-]|v4-.*\.webp$|district\.webp$|night\.webp$|type\.woff2$)/
       : /^\/(v4[.-]|car\d\.glb$|town\.webp$)/;
   for (const [path, asset] of files) {
@@ -61,7 +63,7 @@ export async function stage(files, version = "v4") {
     }),
   );
   await build({
-    entryPoints: ["lab/hosted-api.js"],
+    entryPoints: [version === "v6" ? "lab/v6/hosted.js" : "lab/hosted-api.js"],
     bundle: true,
     platform: "node",
     format: "esm",

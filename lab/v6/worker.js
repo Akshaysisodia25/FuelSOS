@@ -10,8 +10,7 @@ self.addEventListener("install", (e) =>
         "/v6.css",
         "/district.webp",
         "/night.webp",
-        "/switch.js",
-        "/switch.css",
+        ...(__HOSTED__ ? ["/"] : ["/switch.js", "/switch.css"]),
       ];
       const entry = await (await fetch("/v6.js")).text();
       for (const [, name] of entry.matchAll(
@@ -30,6 +29,7 @@ self.addEventListener("fetch", (e) => {
     url.origin !== location.origin ||
     e.request.method !== "GET" ||
     !(
+      (__HOSTED__ && url.pathname === "/") ||
       url.pathname + url.search === "/?ui=v6" ||
       /^\/(v6[.-]|v5-car|v4-service|night.webp|district.webp|switch\.)/.test(
         url.pathname,

@@ -81,7 +81,7 @@ export function Case({ active, useCase, go, family, voice }) {
             ₹200 towards towing · one free revisit per case.
           </p>
           <small>
-            Local test only. Sessions expire after one hour. No real coverage,
+            Test details only. Sessions last up to an hour and may reset. No real coverage,
             payment or dispatch.
           </small>
         </section>
@@ -107,11 +107,11 @@ export function Case({ active, useCase, go, family, voice }) {
   return (
     <>
       {error && <p role="alert">{error}</p>}
-      {!c && !error && <p>Loading local rescue…</p>}
+      {!c && !error && <p>Loading demo rescue…</p>}
       {c && (
         <>
           <small>
-            {helper ? "Family member" : "Driver"} · Local simulation · expires{" "}
+            {helper ? "Family member" : "Driver"} · Temporary simulation · expires{" "}
             {new Date(c.exp).toLocaleTimeString()}
           </small>
           <section>
@@ -293,7 +293,7 @@ export function Case({ active, useCase, go, family, voice }) {
           {guest && (
             <section>
               <small>
-                Open in a second tab on this Mac. Anyone with the link can view
+                Open in a second tab on this device. Anyone with the link can view
                 this case and approve simulated costs.
               </small>
               <input
@@ -340,7 +340,7 @@ export function Case({ active, useCase, go, family, voice }) {
                   onChange={(e) => edit(e.target.value)}
                   placeholder="Test messages only"
                 />
-                <button disabled={!message.trim() || busy}>Send locally</button>
+                <button disabled={!message.trim() || busy}>Send in demo</button>
               </form>
             </section>
           )}

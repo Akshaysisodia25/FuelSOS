@@ -70,3 +70,5 @@ For the previous day-only fleet snapshot, stop the server and run `git switch ba
 Branch `experiment/connected-v6` starts at V5 commit `4c3253e`. The lab builds V6 with separate hooks and files under lab/v6. Use `?ui=v6` to opt in or `?ui=v5` to view the original. No production default change.
 
 For the exact V5 checkout, stop the lab, save work, run `git switch backup/v5-final` and restart with `FUELSOS_PORT=4196 npm run lab`. To return, stop it, run `git switch experiment/connected-v6`, restart with the same command and open http://127.0.0.1:4196/?ui=v6.
+
+The standalone V6 demo uses a temporary in-memory API, same-origin HTTPS checks and keyword matching. Ollama and Tesseract remain local only. Sessions and stock can reset between requests. Use fictional details. Deploy separately from V5 using the V6 staging command in docs/PROGRESS.md.

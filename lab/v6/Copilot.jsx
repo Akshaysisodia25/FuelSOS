@@ -268,6 +268,7 @@ function Doctor({ go, exit, book, change, voice, setVoice, location }) {
     pic("");
     try {
       if (file.type.startsWith("audio")) report(await sound(file));
+      else if (__V6_HOSTED__) report("Use audio or type the warning text.");
       else {
         const frames = file.type.startsWith("video") ? [0, 0.45, 0.85] : [0],
           observations = new Set();
@@ -322,7 +323,7 @@ function Doctor({ go, exit, book, change, voice, setVoice, location }) {
     <>
       <p>
         Describe the symptoms in English, Hindi or Hinglish. Use test details
-        only. The local model suggests a service, not a confirmed diagnosis.
+        only. The symptom checker suggests a service, not a confirmed diagnosis.
       </p>
       <textarea
         disabled={busy}
@@ -338,10 +339,10 @@ function Doctor({ go, exit, book, change, voice, setVoice, location }) {
       <div className="sixLine">
         <label className="sixFile">
           <Paperclip />
-          Add media
+          {__V6_HOSTED__ ? "Add audio" : "Add media"}
           <input
             type="file"
-            accept="image/*,video/*,audio/*"
+            accept={__V6_HOSTED__ ? "audio/*" : "image/*,video/*,audio/*"}
             disabled={busy}
             onChange={(e) => attach(e.target.files[0])}
           />
@@ -368,7 +369,7 @@ function Doctor({ go, exit, book, change, voice, setVoice, location }) {
         </button>
       </div>
       <small>
-        Photo or 3 video frames for local English text recognition · Audio for
+        {__V6_HOSTED__ ? "Keyword suggestions · Photo and video text recognition available on localhost only." : "Photo or 3 video frames for local English text recognition"} Audio for
         sound peaks only.{" "}
         {recognition
           ? "Voice input may use your browser’s online service."
@@ -395,7 +396,7 @@ function Doctor({ go, exit, book, change, voice, setVoice, location }) {
         disabled={busy || !text.trim() || listening}
         onClick={check}
       >
-        {busy ? "Checking locally…" : "Check symptoms"}
+        {busy ? "Checking symptoms…" : "Check symptoms"}
         <ArrowRight />
       </button>
       {result && (
@@ -756,7 +757,7 @@ function Offline({ location, service, change }) {
   return (
     <>
       <p>
-        Save a short request for this local simulator. No SMS or calls will be
+        Save a short request for this temporary simulator. No SMS or calls will be
         sent. In immediate danger contact 112 in India.
       </p>
       <Field
@@ -804,7 +805,7 @@ function Offline({ location, service, change }) {
         </button>
       </div>
       <p role="status">
-        {note} {read("outbox", []).length} pending · Last local receipt{" "}
+        {note} {read("outbox", []).length} pending · Last demo receipt{" "}
         {read("ticket", "—")}
       </p>
       <small>

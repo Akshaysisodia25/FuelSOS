@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
-const hosted = process.argv.includes("--vercel-v5")
+const hosted = process.argv.includes("--vercel-v6") ? "v6" : process.argv.includes("--vercel-v5")
   ? "v5"
   : process.argv.includes("--vercel")
     ? "v4"
@@ -74,7 +74,7 @@ for (const [name, commit] of Object.entries(versions)) {
     const output = await build({
       entryPoints: [join(dir, commit ? "src/main.jsx" : "lab/v4/main.jsx")],
       bundle: true,
-      define: !commit ? { __V4_IMAGES__: JSON.stringify(embedded) } : {},
+      define: !commit ? { __V6_HOSTED__: String(hosted === "v6"), __V4_IMAGES__: JSON.stringify(embedded) } : {},
       // Resolve the shared booking form's artwork only in the experimental build.
       plugins: !commit
         ? [
@@ -152,7 +152,10 @@ if (hosted !== "v4") {
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
-if (!hosted) add("v6-worker.js", readFileSync("lab/v6/worker.js"));
+if (!hosted || hosted === "v6") {
+  const worker = readFileSync("lab/v6/worker.js", "utf8");
+  add("v6-worker.js", Buffer.from(worker.replaceAll("__HOSTED__", String(!!hosted))));
+}
 if (hosted) {
   await (await import("./vercel.js")).stage(files, hosted);
   process.exit(0);
