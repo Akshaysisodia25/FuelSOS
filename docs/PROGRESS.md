@@ -26,3 +26,7 @@
 **Open — product owner.** Interview five motorists about the workaround and run Q04. Ask a second reader to explain the user, the assignment conflict, D02 and the next task using only these files. No independent reader or interview results are claimed.
 
 **Pending — engineering.** Run Q01 load tests, complete Q03 negative checks, measure Q06 polling and time Q07 clean setup. Browser accessibility and network-loss testing remain open for this review. Durable hosting is unresolved. Vercel login previously blocked deployment. No public release or Git push is part of this milestone.
+
+## V5 city preview · 28 December 2026
+
+Added an opt-in detailed neighbourhood, atmospheric lighting, a textured boulevard and a matching offline-rendered fallback. Verified the build, all lab bundles and 23 tests. Browser checks at 1280 × 800, 751 × 854 and 390 × 844 included camera rotation, reset and Workshop opening Mechanical breakdown in simulation. Local experiment only. No backend or production target changes.

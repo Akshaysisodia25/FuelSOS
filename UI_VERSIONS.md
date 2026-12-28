@@ -46,3 +46,11 @@ shasum -a 256 -c .private/SHA256 && restore=$(mktemp -d) && tar -xf .private/ori
 ## Artwork
 
 V4 models originate in lab/v4/models.js and the town generator. The nine 192 × 192 lossless WebPs in lab/v4/icons use the original project sheet generated_images/exec-b5e8aa50-614d-4a3f-bd02-8bbebad96885.png. A generated transparency guide helped separate interior openings from light surfaces. Original colour pixels were used with edge decontamination and translucent shadows. The V4 entry alone remaps the service artwork. Run npm test for the dimension and alpha check.
+
+## V5 · City
+
+Local experiment on experiment/realistic-v5 at 7535421. The lab substitutes only the city module and poster for V5. The V4 interface, markers, vehicle models and simulation backend remain shared. V3 is still the lab default and hosted builds still target V4. Original procedural streets and buildings live in lab/v5, with the V4 service structures adapted for V5. The WebP is a Blender Cycles render of these meshes and the parked vehicle layout.
+
+From FuelSOS-Lab with a clean working tree, run  then 
+> lab
+> node lab/preview.js and open http://127.0.0.1:4177/?ui=v5. Switch to /?ui=v4 to compare. For the exact original snapshot stop the server, run  (cdb792f) and restart the lab. To inspect the exact V5 snapshot run .
