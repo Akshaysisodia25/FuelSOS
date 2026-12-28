@@ -1,0 +1,271 @@
+.worldbar .vAccount .cityTheme {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 50%;
+}
+.worldbar .vAccount .cityTheme:hover {
+  color: #e76212;
+}
+.cityTheme svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 1080px) {
+  .worldbar .vAccount button span {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 955px) {
+  .worldbar .vAccount {
+    gap: 0;
+  }
+  .worldbar .vAccount button {
+    padding: 9px;
+  }
+  .worldbar .vSwitch button {
+    padding: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .worldbar .vAccount .cityTheme {
+    position: absolute;
+    right: 3%;
+    top: 56px;
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+  }
+  .worldbar .vSwitch {
+    width: calc(94% - 44px);
+    left: 3%;
+    transform: none;
+  }
+}
+@media (max-width: 355px) {
+  .worldbar .vSwitch button {
+    padding-inline: 3px;
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cityTheme svg {
+    transition: transform 0.4s ease;
+  }
+  [data-night] .cityTheme svg {
+    transform: rotate(45deg);
+  }
+  .immersive
+    :is(
+      .worldbar,
+      .vPanel,
+      .garageButton,
+      .mapBadge,
+      .camera,
+      .vSearch,
+      .vSwitch
+    ) {
+    transition:
+      background-color 0.32s,
+      color 0.25s,
+      border-color 0.32s;
+  }
+}
+html[data-night],
+html[data-night] body:has(.immersive) {
+  color-scheme: dark;
+  --ink: #f3f5f8;
+  --muted: #acb9ca;
+  --border: #354254;
+  --soft: #212b39;
+  --peach: #422d21;
+  --burnt: #ffab73;
+  --panel: #141d29;
+  --base: #0c131e;
+  --raised: #273344;
+  color: var(--ink);
+  background-color: var(--base);
+}
+[data-night] .immersive,
+[data-night] .exploring .world,
+[data-night] .showTown {
+  background-color: var(--base);
+}
+[data-night] .showTown:not(.live) {
+  background-image: url("/night.webp");
+}
+[data-night]
+  :is(
+    .worldbar,
+    .vPanel,
+    .camera,
+    .garageButton,
+    .mapBadge,
+    .showTown .stopPin,
+    .enable3d,
+    dialog,
+    .modalhead,
+    .streetMessage,
+    .providers button:not(.primary),
+    .switch,
+    .partnerV
+  ) {
+  background-color: var(--panel);
+  color: var(--ink);
+  border-color: var(--border);
+}
+[data-night]
+  :is(.vPanel, .camera, .garageButton, .mapBadge, .showTown .stopPin) {
+  box-shadow:
+    inset 0 0 0 1px #a3c5ed21,
+    0 8px 28px #02070f45;
+}
+[data-night] .showTown .stopPin:after {
+  border-top-color: var(--panel);
+}
+[data-night] .showTown .stopPin:hover {
+  background: var(--raised);
+}
+[data-night] .stopPin.stop1 i {
+  background: #45576c;
+}
+[data-night] .stopPin.stop2 i {
+  background: #157963;
+}
+[data-night]
+  :is(
+    .vSwitch,
+    .vSearch,
+    .showCar,
+    .sort select,
+    .context select,
+    dialog input,
+    dialog select,
+    .account .motionSample,
+    .fuelMeter,
+    .switch button,
+    .showCar .spinCar
+  ) {
+  background-color: var(--soft);
+  border-color: var(--border);
+  color: var(--ink);
+}
+[data-night]
+  :is(
+    .vSwitch button,
+    .nearLink small,
+    .vPanel > small,
+    .googleNote,
+    .quote small,
+    .vSearch,
+    .options button,
+    .vGarage button
+  ) {
+  color: var(--muted);
+}
+[data-night] .vSearch input,
+[data-night] dialog :is(.quote, .place, .modalhead button) {
+  color: var(--ink);
+}
+[data-night] input::placeholder {
+  color: #a6b4c5;
+}
+[data-night]
+  :is(
+    .vSwitch button[aria-pressed="true"],
+    .switch button[aria-pressed="true"],
+    .garageButton button + button,
+    .vAccount button:last-child,
+    .showCar .spinCar
+  ) {
+  background: var(--raised);
+  color: var(--ink);
+}
+[data-night] .worldbar .vAccount .cityTheme {
+  color: #ffd092;
+  background: #302922;
+  border-color: #66422b;
+}
+[data-night]
+  :is(
+    .vPanel .viewAll,
+    .vLogo span,
+    .vPanel h1 span,
+    .vLocation svg:first-child,
+    .modalhead,
+    dialog button:not(.primary),
+    dialog article small,
+    .mapsLink,
+    .context select,
+    .vSwitch button[aria-pressed="true"] svg
+  ) {
+  color: #ffa366;
+}
+[data-night] :is(.nearLink, .price, .row) {
+  border-color: var(--border);
+}
+[data-night] .nearLink i {
+  background: #183d38;
+  color: #83ddbc;
+}
+[data-night] :is(.details small, .success > svg) {
+  color: #81dbb4;
+}
+[data-night]
+  :is(
+    .vOptions button:hover,
+    .vOptions button:focus-visible,
+    .camera button:hover,
+    .garageButton button:hover,
+    .models button[aria-pressed="true"],
+    .wizard [aria-pressed="true"],
+    .options [aria-pressed="true"],
+    .geoInput button,
+    .mapLayout .providers button[aria-pressed="true"],
+    dialog [role="alert"]
+  ) {
+  background: var(--peach);
+  color: #ffb783;
+  border-color: #bc6d38;
+}
+[data-night] dialog::backdrop {
+  background: #02060dc4;
+}
+[data-night] #ui-lab {
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--ink);
+}
+[data-night] #ui-lab a {
+  color: var(--ink);
+}
+[data-night] #ui-lab a:is(:hover, [aria-current]) {
+  background: var(--peach);
+  color: #ffaf78;
+}
+[data-night] .vPanel .nearLink,
+[data-night] .details .price {
+  border-color: var(--border);
+}
+[data-night] .fuelMeter div,
+[data-night] .meter i:not(.filled) {
+  background: #3c4859;
+}
+[data-night] .routeFocus button {
+  background: var(--soft);
+}
+[data-night] :is(.pin:not([aria-pressed="true"]), .you, .destination) {
+  color: #192536;
+}
+[data-night] .vPanel .vOptions button:is(:hover, :focus-visible) {
+  background: var(--peach);
+  color: #ffbe90;
+  border-color: #ba6d38;
+}
+[data-night] .vGarage .models button[aria-pressed="true"] {
+  color: #ffb17d;
+  background: var(--peach);
+}

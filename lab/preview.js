@@ -1,3 +1,4 @@
+import { themeHooks } from "./v5/integrate.js";
 import { serviceIcons, providerImages } from "./v4/serviceIcons.js";
 import { gzipSync } from "node:zlib";
 import { createServer } from "node:http";
@@ -74,6 +75,7 @@ for (const [name, commit] of Object.entries(versions)) {
               name: "v4-artwork",
               setup(builder) {
                 if (name === "v5") {
+                  themeHooks(builder);
                   builder.onResolve(
                     { filter: /\/GLTFLoader\.js$/ },
                     ({ importer }) => {
@@ -109,7 +111,7 @@ for (const [name, commit] of Object.entries(versions)) {
       nodePaths: [resolve("node_modules"), resolve("../node_modules")],
       minify: true,
       jsx: "automatic",
-      external: ["/road.webp", "/town.webp"],
+      external: ["/night.webp", "/road.webp", "/town.webp"],
       loader: { ".png": "dataurl" },
       format: "esm",
       splitting: true,
@@ -135,6 +137,7 @@ for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
 if (!hosted) {
   add("district.webp", readFileSync("lab/v5/district.webp"));
+  add("night.webp", readFileSync("lab/v5/night.webp"));
   for (let i = 0; i < 6; i++)
     add("v5-car" + i + ".glb", readFileSync("lab/v5/models/car" + i + ".glb"));
 }

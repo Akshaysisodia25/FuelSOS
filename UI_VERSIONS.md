@@ -58,3 +58,9 @@ From FuelSOS-Lab with a clean working tree, run `git switch experiment/realistic
 The latest experiment/realistic-v5 uses its own six original GLBs in lab/v5/models for the city and garage. Run `node lab/v5/export.js` from FuelSOS-Lab to rebuild from fleet.js. V5 alone uses loader.js for the local reflection map and asset routes. Blender rendered district.webp from the updated vehicle meshes with the original city layout.
 
 Run `FUELSOS_PORT=4179 npm run lab` and visit http://127.0.0.1:4179/?ui=v5. To inspect the city before the fleet update, stop the server, use a clean working tree, run `git switch backup/v5-city` (236add5), and restart the lab. Return using `git switch experiment/realistic-v5`.
+
+## V5 night mode
+
+Local branch experiment/realistic-v5. Start with `FUELSOS_PORT=4182 npm run lab` and open http://127.0.0.1:4182/?ui=v5. Use the moon/sun control to switch. Day is the first-visit default. The preference is saved per origin under fuelsos-v5-theme. The static night poster uses the same original district and fleet, rendered with Blender Cycles via lab/v5/night-poster.py from the parked V5 GLB.
+
+For the previous day-only fleet snapshot, stop the server and run `git switch backup/v5-day` (12673c7) with a clean tree. Restart the lab. To return, stop the server, run `git switch experiment/realistic-v5` and restart.

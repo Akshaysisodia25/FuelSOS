@@ -36,6 +36,7 @@ export class GLTFLoader extends BaseLoader {
       progress,
     );
     reflections ??= sky();
+    model.scene.userData.fleetKind = Number(url.match(/car(\d+)\.glb$/)[1]);
     model.scene.traverse((m) => {
       if (!m.isMesh) return;
       m.material.envMap = reflections;

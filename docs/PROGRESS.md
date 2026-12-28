@@ -34,3 +34,7 @@ Added an opt-in detailed neighbourhood, atmospheric lighting, a textured bouleva
 ## V5 vehicles · 28 December 2026
 
 Updated all six vehicles, preserving V4 and the city layout. Checked fleet bounds, indexed geometry, materials and total bytes. All 24 tests and the build passed. All six served models matched local assets. Inspected the street fleet and five garage models. During a browser viewport override the old garage frame briefly persisted after switching to Truck. The truck rendered correctly at native size and on a fresh mobile load.
+
+## V5 night mode · 28 December 2026
+
+Added opt-in local theme persistence, an animated moonlight transition, baked street lighting sampled by buildings and moving vehicles, vehicle-mounted beams, illuminated windows, dark booking panels and a Blender night fallback. No changes to V4 files, APIs or storage schema. Build and 25 tests passed. Checked desktop, tablet and mobile browser layouts, fuel dialog, garage, daylight restoration and reload persistence. The night mode test covers six vehicle types, event cleanup and reduced-motion switching.
