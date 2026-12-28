@@ -58,3 +58,7 @@ Run `node lab/preview.js --vercel-v6` to prepare an isolated V6 project. Upload 
 ### 2026-12-28 · V6 live check and Android first pass
 
 Verified https://fuelsos-v6-demo.vercel.app/ serves the V6 bundle and Copilot. Hosted keyword diagnosis, temporary quote creation and closing returned 200. V5 remains separate. Added an Android-first Expo SDK 58 project in mobile on mobile/android-expo for F16–F18 symptom suggestions, provider comparison and a simulated quote through completion. Checked all nine icons at 390 px and completed a simulated flat tyre request in the local web preview. The Android export compiles. No APK or physical device verification yet. See mobile/README.md for setup and boundaries.
+
+### 2026-12-28 · Android 0.2
+
+The mobile branch now uses a self-contained 3D WebView with V5 lighting, vehicles and hit testing. Added opt-in foreground positioning, V6 password sessions, Android local booking reminders and device-authenticated, encrypted history. Production web projects are unchanged. Expo exports, mobile lint, local HTTP login tests, area matching and 12 simulated histories passed. Browser checks covered city lighting, service pin selection and cancellation history. Use Android version code 3 for the canvas sizing fix. Physical device permission prompts, notification timing, biometrics, rendering and cookie retention still need actual device testing.

@@ -2,7 +2,7 @@
   "expo": {
     "name": "FuelSOS",
     "slug": "fuelsos-android",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
@@ -10,8 +10,25 @@
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
+      ],
+      "allowBackup": false,
+      "versionCode": 3
     },
-    "platforms": ["android", "web"]
+    "platforms": [
+      "android",
+      "web"
+    ],
+    "plugins": [
+      "expo-secure-store",
+      "expo-location",
+      "expo-notifications",
+      "expo-local-authentication"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "21e19d38-e61c-47ea-8673-07fbe2678207"
+      }
+    },
+    "owner": "akshay_sisiodia"
   }
 }

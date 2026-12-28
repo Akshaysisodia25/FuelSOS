@@ -4,10 +4,14 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
 import { v6 } from "../lab/v6/server.js";
+import { createAPI, serve } from "../api.js";
+const db = createAPI(":memory:");
 const root = resolve("web-build"),
-  port = 4206;
+  port = Number(process.env.PORT || 4207);
 createServer(async (req, res) => {
   try {
+    if (/^\/api\/(register|login|logout|state)$/.test(req.url))
+      return serve(req, res, req.url.slice(5), db);
     if (req.url === "/api/v6" && req.method === "POST") {
       const chunks = [];
       for await (const chunk of req) {

@@ -17,6 +17,10 @@ import { StatusBar } from "expo-status-bar";
 import { services } from "./shared/src/catalog";
 import { places } from "./shared/src/places";
 import { infer, compare, scenarios, findings } from "./shared/lab/v6/logic";
+import City from "./City.js";
+import Profile from "./Profile";
+import { position, read, save, notify } from "./device";
+import { nearest, history } from "./records";
 const icons = [
   require("./shared/lab/v4/icons/service0.webp"),
   require("./shared/lab/v4/icons/service1.webp"),
@@ -113,6 +117,17 @@ export default function App() {
   );
 }
 function Rescue() {
+  const [gps, gpsNote] = useState("");
+  async function detect() {
+    gpsNote("Locating…");
+    try {
+      const index = nearest(await position());
+      gpsNote("Nearest demo area · " + places[index][0]);
+      locate(index);
+    } catch (e) {
+      gpsNote(e.message);
+    }
+  }
   const [location, locate] = useState(0),
     [vehicle, drive] = useState(0),
     [side, direction] = useState(0),
@@ -149,6 +164,28 @@ function Rescue() {
           ? { ...trip, provider }
           : { key: session.key, rev: c.rev },
       );
+      const record = data.record || c;
+      if (
+        record?.departed &&
+        (op !== "read" || record.state !== c?.state) &&
+        !(op === "leave" && c.state === "Completed")
+      ) {
+        try {
+          const rows = JSON.parse((await read("rides")) || "[]");
+          await save(
+            "rides",
+            JSON.stringify(
+              history(rows, record, data.closed ? "Cancelled" : record.state),
+            ),
+          );
+        } catch {
+          report("Could not save device history.");
+        }
+        if (["approve", "finish", "leave"].includes(op))
+          notify(op, record).catch(() =>
+            report("Android reminders unavailable."),
+          );
+      }
       if (data.closed) {
         update(null);
         select(null);
@@ -185,8 +222,14 @@ function Rescue() {
         <Text style={s.logo}>
           Fuel<Text style={{ color: "#EA5100" }}>SOS</Text>
         </Text>
+        <Tap style={{ paddingVertical: 12 }} onPress={() => show("history")}>
+          <Text style={s.tileText}>History</Text>
+        </Tap>
+        <Tap style={{ paddingVertical: 12 }} onPress={() => show("account")}>
+          <Text style={s.tileText}>Account</Text>
+        </Tap>
         <Tap style={s.sos} onPress={() => show("sos")}>
-          <Text style={[s.bold, { color: "#ae251c" }]}>Emergency 112</Text>
+          <Text style={[s.bold, { color: "#ae251c" }]}>SOS 112</Text>
         </Tap>
       </View>
       <ScrollView
@@ -198,7 +241,7 @@ function Rescue() {
           SIMULATION ONLY · NO REAL DISPATCH OR PAYMENT
         </Text>
         {!c && (
-          <Tap style={s.row} onPress={() => show("location")}>
+          <Tap disabled={busy} style={s.row} onPress={() => show("location")}>
             <View>
               <Text style={s.bold}>{places[location][0]} ▾</Text>
               <Text style={s.meta}>Yamunanagar, Haryana</Text>
@@ -208,18 +251,9 @@ function Rescue() {
         )}
         {service === null ? (
           <>
-            <View style={s.banner}>
-              <Image
-                source={require("./shared/lab/v5/district.webp")}
-                style={s.city}
-              />
-              <View style={s.caption}>
-                <Text style={s.title}>Roadside help</Text>
-                <Text style={s.meta}>
-                  Choose a service or describe the issue.
-                </Text>
-              </View>
-            </View>
+            <City
+              pick={(id) => (id === "garage" ? show("garage") : select(id))}
+            />
             <TextInput
               accessibilityLabel="Describe your issue"
               placeholder="Try “Bike start nahi ho rahi”"
@@ -420,14 +454,32 @@ function Rescue() {
         onRequestClose={() => show("")}
       >
         <View style={s.cover}>
-          <View style={s.sheet}>
-            {dialog === "location" ? (
+          <View style={[s.sheet, { maxHeight: "92%" }]}>
+            {dialog === "account" || dialog === "history" ? (
+              <Profile mode={dialog} Button={Button} />
+            ) : dialog === "garage" ? (
+              <>
+                <Text style={s.heading}>Your vehicle</Text>
+                <Options items={vehicles} index={vehicle} change={drive} />
+              </>
+            ) : dialog === "location" ? (
               <>
                 <Text style={s.heading}>Pickup area</Text>
+                <Text style={s.meta}>
+                  Use GPS once to select the nearest demo area. Exact
+                  coordinates stay on your phone.
+                </Text>
+                <Button
+                  title="Use current location"
+                  disabled={gps === "Locating…"}
+                  action={detect}
+                />
+                {!!gps && <Text>{gps}</Text>}
                 <Options
                   items={places.map((p) => p[0])}
                   index={location}
                   change={(i) => {
+                    gpsNote("");
                     locate(i);
                     show("");
                   }}
