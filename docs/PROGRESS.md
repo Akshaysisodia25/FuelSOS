@@ -1,0 +1,28 @@
+# FuelSOS progress
+
+## 28 December 2026 · Project foundation review
+
+**Goal.** Apply the 21-step Project Foundation Guide to the existing simulation. Starting revision `22e7293` on `experiment/immersive-v4`. No changes to running UI, application logic, schemas or local account data.
+
+| Work | Evidence and outcome |
+| --- | --- |
+| Steps 1–4 | [Problem and uncertainty](../README.md#the-problem), [15 functional and seven quality criteria](REQUIREMENTS.md), [release priorities and demo](ROADMAP.md). |
+| Steps 5–11 | [Layer map, evidence, alternatives, weighted comparison and sensitivity](TECH_STACK.md). Engineering estimates are identified. |
+| Steps 12–14 | [Request, storage, failure boundaries](ARCHITECTURE.md) and [acceptance walkthrough](REQUIREMENTS.md#acceptance-walkthrough). |
+| Steps 15–20 | [Document index](../README.md#start-here), [brief](../AI_CONTEXT.md), [working rules](../AGENTS.md), [engineering conventions](BEST_PRACTICES.md) and [decision records](DECISIONS.md). This file owns current progress. |
+| Step 21 | Review the ten-document snapshot with `git log -1 --oneline -- docs/PROGRESS.md` and `git show --stat` followed by that revision. Earlier revisions and the [original progress log](../PROGRESS.md) remain available. |
+
+### Verification
+
+- Node 26.13.1. The local build and all version builds passed with `npm run build` and `node lab/preview.js --check`. The full suite passed 22 tests with `npm test`.
+- [Foundation tests](../foundation.test.js) run with `node --test foundation.test.js`. Revision `12c4598` covers F07 and Q02. In three trials one assignment won, one returned a 409 conflict and one audit entry matched. Forced audit failure left the job unchanged.
+- Revision `1c2f3ff` covers F06 and Q05. Ten scheduled jobs were identical after reopening the file and restoring its copy. Replaying the last request with its original key preserved all ten in both databases. This does not simulate browser state loss.
+- Existing [API tests](../api.test.js) cover garage ownership, assignment, OTP, review, refund, session revocation and demo progression. [UI tests](../app.test.js) cover form markup and map behaviour. [V4 checks](../lab/verify.test.js) cover media, scene and bundle integrity. These checks are narrower than full release acceptance.
+
+### Handover
+
+**Next action — maintainer.** Trace F06 when a customer closes the dialog after a dropped response. Verify what the browser retains, check history before a second submission and record the outcome in [requirements](REQUIREMENTS.md). A saved key survives in SQLite but a new search creates another key.
+
+**Open — product owner.** Interview five motorists about the workaround and run Q04. Ask a second reader to explain the user, the assignment conflict, D02 and the next task using only these files. No independent reader or interview results are claimed.
+
+**Pending — engineering.** Run Q01 load tests, complete Q03 negative checks, measure Q06 polling and time Q07 clean setup. Browser accessibility and network-loss testing remain open for this review. Durable hosting is unresolved. Vercel login previously blocked deployment. No public release or Git push is part of this milestone.

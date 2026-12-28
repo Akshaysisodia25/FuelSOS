@@ -1,6 +1,29 @@
 # FuelSOS
 
-A local simulation of roadside assistance in Yamunanagar. All providers, pickup coordinates, vehicle movement, prices, dispatches, codes and payment records are illustrative. No external dispatch, SMS, fuel sale or payment gateway is connected.
+A local simulation of roadside assistance in Yamunanagar. Service offers, vehicle movement, prices, dispatches, codes and payment records are simulated. Users may supply actual coordinates, so use sample locations. No external dispatch, SMS, fuel sale or payment gateway is connected.
+
+## The problem
+
+A motorist in Yamunanagar ran out of fuel and used another bike to fetch it. That is the project owner's account of one incident. We do not know how often it happens or whether another vehicle is usually available. When motorists arrange help through separate calls, they may have to repeat a pickup location and still lack a confirmed price or a named helper. That second observation is a hypothesis to test.
+
+FuelSOS lets a motorist rehearse finding help, checking the total and following one request to handover. In a first study, ask five motorists to recount their last breakdown, then try a simulated booking. Record how many can identify the provider, total and current status without help. The proposed threshold is four of five.
+
+## Start here
+
+This checkout holds the experimental V4 interface. The default preview remains stable V3. With the existing parent FuelSOS workspace and its built server assets in place, run `npm run lab` here and open [V4](http://127.0.0.1:4174/?ui=v4). Restart the lab after changes. It serves the parent backend and database. A separate local run with `npm run dev` uses this checkout's own database. See [UI versions and recovery](UI_VERSIONS.md).
+
+| Question | Read |
+| --- | --- |
+| What should a motorist or operator be able to do? | [Acceptance criteria](docs/REQUIREMENTS.md) |
+| Where does the booking go? | [Request flow and data model](docs/ARCHITECTURE.md) |
+| Why these tools? | [Evidence and trade-offs](docs/TECH_STACK.md) |
+| How do I implement and test a change? | [Engineering practices](docs/BEST_PRACTICES.md) |
+| What belongs in the first release? | [Scope and demo](docs/ROADMAP.md) |
+| Which decisions are settled? | [Decision log](docs/DECISIONS.md) |
+| What passed and what is still open? | [Current progress](docs/PROGRESS.md) |
+| How can an assistant resume safely? | [Project brief](AI_CONTEXT.md) and [working rules](AGENTS.md) |
+
+[Original plan](PROJECT_PLAN.md) and [earlier progress](PROGRESS.md) preserve history. The plan's PostGIS schema and event stream are future designs. The current implementation uses local SQLite and polling.
 
 ## Run on macOS
 
@@ -17,7 +40,7 @@ Choose a service and register a Motorist account with fictional details and a un
 
 ## Run all four roles
 
-Use separate browser profiles for simultaneous roles. Register a dedicated motorist account without vehicles or orders. From the project directory run node promote.js followed by that account's email as a single argument. Sign back in for admin access. Anyone with write access to the local database is trusted.
+Use separate browser profiles for simultaneous roles. Register a dedicated motorist account without vehicles or orders. From the directory containing the active database run node promote.js followed by that account's email as a single argument. Sign back in for admin access. Anyone with write access to the local database is trusted.
 
 Register a provider, enter a name, choose one service and enable availability. Verify the provider in admin. Register a partner, select the verified business and enable availability. Verify the partner. A motorist can now select that business. Accept the order, assign a partner when due, start the simulated route and mark arrival. Only the customer sees the completion code for the partner to enter. Five incorrect guesses or ten minutes lock the code. Cancel and rebook if locked. The admin can monitor activity, suspend users and resolve customer disputes.
 
