@@ -17,6 +17,7 @@ const versions = {
   google: "e7f11f4",
   v3: "7d05482",
   v4: null,
+  v5: null,
 };
 const files = new Map();
 const mime = {
@@ -65,14 +66,22 @@ for (const [name, commit] of Object.entries(versions)) {
     const output = await build({
       entryPoints: [join(dir, commit ? "src/main.jsx" : "lab/v4/main.jsx")],
       bundle: true,
-      define: name === "v4" ? { __V4_IMAGES__: JSON.stringify(embedded) } : {},
+      define: !commit ? { __V4_IMAGES__: JSON.stringify(embedded) } : {},
       // Resolve the shared booking form's artwork only in the experimental build.
       plugins:
-        name === "v4"
+        !commit
           ? [
               {
                 name: "v4-artwork",
                 setup(builder) {
+                  if (name === "v5") {
+                    builder.onResolve({ filter: /^\.\/town\.js$/ }, () => ({
+                      path: join(root, "lab/v5/town.js"),
+                    }));
+                    builder.onResolve({ filter: /^\/town\.webp$/ }, () => ({
+                      path: "/district.webp", external: true,
+                    }));
+                  }
                   if (hosted)
                     builder.onLoad({ filter: /Account\.jsx$/ }, ({ path }) => ({
                       loader: "jsx",
@@ -117,6 +126,7 @@ for (const [name, commit] of Object.entries(versions)) {
 }
 for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
+if (!hosted) add("district.webp", readFileSync("lab/v5/district.webp"));
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
@@ -159,7 +169,7 @@ createServer((req, res) => {
         String(data)
           .replace(
             "</head>",
-            ui === "v4"
+            ui === "v4" || ui === "v5"
               ? '<link rel="icon" type="image/webp" href="' +
                   serviceIcons[0].url +
                   '"></head>'
