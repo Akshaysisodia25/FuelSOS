@@ -1,3 +1,5 @@
+import { hooks } from "./v6/hooks.js";
+import { v6 } from "./v6/server.js";
 import { themeHooks } from "./v5/integrate.js";
 import { serviceIcons, providerImages } from "./v4/serviceIcons.js";
 import { gzipSync } from "node:zlib";
@@ -23,6 +25,7 @@ const versions = {
   v3: "7d05482",
   v4: null,
   v5: null,
+  v6: null,
 };
 const files = new Map();
 const mime = {
@@ -78,7 +81,8 @@ for (const [name, commit] of Object.entries(versions)) {
             {
               name: "v4-artwork",
               setup(builder) {
-                if (name === "v5") {
+                if (name === "v5" || name === "v6") {
+                  if (name === "v6") hooks(builder);
                   themeHooks(builder);
                   builder.onResolve(
                     { filter: /\/GLTFLoader\.js$/ },
@@ -148,6 +152,7 @@ if (hosted !== "v4") {
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
+if (!hosted) add("v6-worker.js", readFileSync("lab/v6/worker.js"));
 if (hosted) {
   await (await import("./vercel.js")).stage(files, hosted);
   process.exit(0);
@@ -162,6 +167,7 @@ const { handle } = await import("../../app.js");
 const port = Number(process.env.FUELSOS_PORT || 4174);
 createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
+  if (url.pathname === "/api/v6") return v6(req, res, port);
   const asset = files.get(url.pathname);
   if (
     asset &&
@@ -187,7 +193,7 @@ createServer((req, res) => {
         String(data)
           .replace(
             "</head>",
-            ui === "v4" || ui === "v5"
+            ui === "v4" || ui === "v5" || ui === "v6"
               ? '<link rel="icon" type="image/webp" href="' +
                   serviceIcons[0].url +
                   '"></head>'
@@ -199,6 +205,16 @@ createServer((req, res) => {
             '<link rel="stylesheet" href="/switch.css"><script type="module" src="/switch.js"></script></body>',
           ),
       );
+    if (ui === "v6") {
+      const set = res.setHeader.bind(res);
+      res.setHeader = (name, value) =>
+        set(
+          name,
+          name === "Content-Security-Policy"
+            ? value + "; media-src 'self' blob:"
+            : value,
+        );
+    }
     req.url = "/";
   }
   return handle(req, res);

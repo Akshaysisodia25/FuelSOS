@@ -1,0 +1,52 @@
+// Cache only the public V6 shell. Never cache API responses or map tiles.
+const cacheName = "fuelsos-v6-1";
+self.addEventListener("install", (e) =>
+  e.waitUntil(
+    (async () => {
+      const c = await caches.open(cacheName);
+      const files = [
+        "/?ui=v6",
+        "/v6.js",
+        "/v6.css",
+        "/district.webp",
+        "/night.webp",
+        "/switch.js",
+        "/switch.css",
+      ];
+      const entry = await (await fetch("/v6.js")).text();
+      for (const [, name] of entry.matchAll(
+        /"(?:\.\/)?(v6-[A-Za-z0-9]+\.js)"/g,
+      ))
+        files.push("/" + name);
+      await c.addAll([...new Set(files)]);
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (e) => {
+  const url = new URL(e.request.url);
+  if (
+    url.origin !== location.origin ||
+    e.request.method !== "GET" ||
+    !(
+      url.pathname + url.search === "/?ui=v6" ||
+      /^\/(v6[.-]|v5-car|v4-service|night.webp|district.webp|switch\.)/.test(
+        url.pathname,
+      )
+    )
+  )
+    return;
+  e.respondWith(
+    (async () => {
+      const c = await caches.open(cacheName);
+      try {
+        const r = await fetch(e.request);
+        if (r.ok) await c.put(e.request, r.clone());
+        return r;
+      } catch {
+        return (await c.match(e.request)) || Response.error();
+      }
+    })(),
+  );
+});

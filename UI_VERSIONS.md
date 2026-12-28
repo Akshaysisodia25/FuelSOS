@@ -64,3 +64,9 @@ Run `FUELSOS_PORT=4179 npm run lab` and visit http://127.0.0.1:4179/?ui=v5. To i
 Local branch experiment/realistic-v5. Start with `FUELSOS_PORT=4182 npm run lab` and open http://127.0.0.1:4182/?ui=v5. Use the moon/sun control to switch. Day is the first-visit default. The preference is saved per origin under fuelsos-v5-theme. The static night poster uses the same original district and fleet, rendered with Blender Cycles via lab/v5/night-poster.py from the parked V5 GLB.
 
 For the previous day-only fleet snapshot, stop the server and run `git switch backup/v5-day` (12673c7) with a clean tree. Restart the lab. To return, stop the server, run `git switch experiment/realistic-v5` and restart.
+
+### V6 · 2026-12-28 · experimental SOS Copilot
+
+Branch `experiment/connected-v6` starts at V5 commit `4c3253e`. The lab builds V6 with separate hooks and files under lab/v6. Use `?ui=v6` to opt in or `?ui=v5` to view the original. No production default change.
+
+For the exact V5 checkout, stop the lab, save work, run `git switch backup/v5-final` and restart with `FUELSOS_PORT=4196 npm run lab`. To return, stop it, run `git switch experiment/connected-v6`, restart with the same command and open http://127.0.0.1:4196/?ui=v6.

@@ -42,3 +42,11 @@ Added opt-in local theme persistence, an animated moonlight transition, baked st
 ## Isolated V5 deployment build
 
 Run `node lab/preview.js --vercel-v5` from FuelSOS-Lab. Deploy only the generated directory printed on stdout. The hosted root loads V5 without the lab switcher. It uses the temporary in-memory simulation handler, with Google sign-in disabled and no local database or environment files. Data can reset between requests. The original --vercel build still produces V4.
+
+### 2026-12-28 · V6 local preview
+
+Added F16–F20 under lab/v6 on experiment/connected-v6. The lab switch and preview server opt into the V6 bundle and simulation endpoints. V5 files, database schema and production build entry remain unchanged.
+
+Passed npm run build, npm test (30 tests) and node lab/preview.js --check. Browser checks covered responsive Copilot navigation, Hinglish triage, parts filtering, virtual approval and delay credit, passport, trip planning, price checking and queue acknowledgement. Local HTTP checks included English OCR on a sample warning, Llama service classification and rejection of a foreign origin.
+
+Limits include illustrative routes, inventory and guarantees, local-only family links, manually entered vehicle readings and no carrier integration. Live microphone, full audio/video upload flows and an actual network outage were not tested end to end. No real booking, payment or dispatch.

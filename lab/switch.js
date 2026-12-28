@@ -6,6 +6,7 @@ const options = {
   early: "V3 · Illustrated",
   google: "V3 · Google integration",
   v3: "V3 · Stable",
+  v6: "V6 · Copilot",
   v5: "V5 · City",
   v4: "V4 · Immersive",
 };

@@ -65,3 +65,9 @@ Set GOOGLE_CLIENT_ID in the ignored local .env and reload. This public browser I
 Leaflet 1.9.4 (BSD-2-Clause, license copied to dist/leaflet-license.txt) loads locally on demand. Street imagery is © OpenStreetMap contributors, https://www.openstreetmap.org/copyright. Public raster tiles are for light interactive use under https://operations.osmfoundation.org/policies/tiles/. Do not prefetch or bulk download. Move to hosted or self-managed tiles for production and update app.js CSP. No Maps key or billing is needed.
 
 GPS requires permission. Use the pin, one of five local areas, or decimal coordinates within 18 km of Model Town. Search is local, without street-address geocoding. Tile requests reveal the viewed area to the tile host. Confirmed coordinates are retained in simulated booking details. Use sample locations for demos. Tracking connects the origin and pickup with a straight line and uses simulated updates. No road routing, real dispatch or payments. The offline preview uses schematic maps.
+
+### Local V6 preview
+
+Run `FUELSOS_PORT=4196 npm run lab` and open http://127.0.0.1:4196/?ui=v6. Choose SOS Copilot → Diagnose → Tik tik, start nahi ho rahi → Check symptoms. Compare providers and try a protected simulation. My garage also opens the vehicle passport.
+
+Optional local tools are Ollama with llama3.2:3b for symptom classification and Tesseract with English data for dashboard text. Manual input and rule-based suggestions remain available. Speech recognition depends on browser support and may use online services. Use fictional data only. Protected cases live in memory for up to an hour. Test family invitations in another tab on this machine. Passport records and queued drafts use browser storage. All service actions are simulations.

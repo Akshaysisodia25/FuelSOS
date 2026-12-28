@@ -54,3 +54,11 @@ All thresholds below are proposed release criteria. A passing functional test do
 | Q05 Recovery | On a local disk database, all 10 committed fixture jobs survive restart and a backup restore. No duplicate on a retained-key retry. | Compare IDs, payment states and assignees in an isolated restore. A page reload alone is insufficient. |
 | Q06 Freshness | Foreground account on loopback, 20 manual transitions. At least 19 visible within five seconds. | Time committed changes to displayed updates. Reconsider polling if updates are missed. |
 | Q07 Cost and maintenance | Zero paid dispatch or payment dependencies. A fresh developer can run tests and the local app in 15 minutes with prerequisites. | Inspect outbound calls, time a clean setup and record blockers. No uptime promise for a local demo. |
+
+### V6 lab acceptance criteria · simulation only
+
+- F16. Suggest a service from symptoms with a manual alternative. Clearly limit photo/video evidence to English text and audio analysis to sound peaks. Offer speech where supported.
+- F17. Compare itemized price estimates and trust factors. Account for road direction, detours and compatible demo stock. Prevent double reservation of the last unit.
+- F18. Allow consent-based family access and revocation. Require approval for extras and demonstrate cancellation, reassignment, delay credit, towing, revisit and dispute outcomes.
+- F19. Maintain a per-vehicle passport with due dates, history and health estimates from manual readings. Preview route coverage and stops using illustrative journey data.
+- F20. Save offline rescue drafts and acknowledge queued items on local reconnect without sending SMS or initiating dispatch.

@@ -1,0 +1,427 @@
+.vPanel .sixLaunch {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 11px;
+  background: var(--peach);
+  color: var(--ink);
+  padding: 9px 11px;
+  border-radius: 12px;
+  margin: 6px 0;
+  text-align: left;
+}
+.sixLaunch svg:first-child {
+  width: 30px;
+  height: 30px;
+  color: #f66b19;
+}
+.sixLaunch svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+.sixLaunch small {
+  display: block;
+  font-weight: 450;
+  font-size: 11px;
+  color: var(--muted);
+}
+.vPanel:has(.sixLaunch) .nearLink {
+  margin: 9px 0 12px;
+  padding-top: 10px;
+}
+.sixLaunch:hover {
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+dialog.six {
+  --base6: var(--panel, white);
+  --accent6: #a63c00;
+  --lines: var(--border);
+  width: min(825px, 95vw);
+  height: min(650px, 92dvh);
+  max-height: 94dvh;
+  overflow: hidden;
+  margin: auto;
+  border-radius: 22px;
+  padding: 0;
+  background: var(--base6);
+  color: var(--ink);
+  font-size: 14px;
+  box-shadow: 0 20px 55px #11182536;
+}
+dialog.six[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+dialog.six::backdrop {
+  background: #0814208c;
+}
+[data-night] dialog.six {
+  --accent6: #ffaf73;
+}
+.six header,
+.six footer,
+.six h3,
+.sixLine,
+.six footer span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.six header,
+.six footer {
+  position: static;
+  background: var(--base6);
+  padding: 14px 22px;
+  border: 0;
+  color: var(--ink);
+  width: 100%;
+  height: auto;
+}
+.six header {
+  border-bottom: 1px solid var(--lines);
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.six header > svg {
+  color: var(--orange);
+  width: 26px;
+  height: 26px;
+}
+.six footer {
+  border-top: 1px solid var(--lines);
+  justify-content: space-between;
+  font-size: 13px;
+  padding-block: 10px;
+}
+.six header button,
+.six h3 b {
+  margin-left: auto;
+}
+.six h3 b {
+  font-size: 14px;
+}
+.six .sixShell {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  min-height: 0;
+}
+.six nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 10px;
+  border-right: 1px solid var(--lines);
+  overflow: auto;
+  align-items: stretch;
+}
+.six main {
+  padding: 25px 29px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.six main h2 {
+  font-size: 25px;
+  margin: 0 0 12px;
+  outline: none;
+}
+.six main h3 {
+  font-size: 16px;
+  margin: 4px 0 8px;
+}
+.six main h3 img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.six main p,
+.six small {
+  font-weight: 440;
+  color: var(--muted);
+  line-height: 1.52;
+  letter-spacing: 0;
+}
+.six main p {
+  font-size: 14px;
+  margin: 8px 0 13px;
+}
+.six small {
+  display: block;
+  font-size: 12px;
+}
+.six main section {
+  margin: 13px 0;
+  border-radius: 14px;
+  border: 1px solid var(--lines);
+  padding: 15px;
+  background: var(--base6);
+  text-align: left;
+}
+.six .sixLine {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.six .sixGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.six main label {
+  font-size: 13px;
+  margin: 8px 0;
+  min-width: 0;
+}
+.six main :is(input, select, textarea) {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--lines);
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.six main textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.six main input[type="checkbox"] {
+  display: inline;
+  width: 18px;
+  vertical-align: middle;
+}
+.six main .sixLine select {
+  width: auto;
+  margin: 0;
+  flex: 1;
+  min-width: 93px;
+}
+.immersive dialog.six button,
+.six main .sixFile {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.six button svg,
+.six footer svg,
+.sixFile svg {
+  width: 18px;
+  height: 18px;
+}
+.immersive .six nav button {
+  white-space: nowrap;
+  justify-content: flex-start;
+  background: none;
+  padding: 12px;
+  gap: 12px;
+}
+.immersive .six button[aria-pressed="true"],
+.immersive .six footer button {
+  background: var(--peach);
+  color: var(--accent6);
+}
+.immersive .six button.sixMain {
+  background: #ff731f;
+  color: #21180f;
+}
+.immersive .six button.sixLink {
+  color: var(--accent6);
+  background: none;
+  padding-left: 1px;
+}
+.immersive .six button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.immersive .six button:hover:not(:disabled),
+.sixFile:focus-within {
+  border-color: var(--orange);
+}
+.six .sixFile {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+}
+.six main .sixFile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.six .sixPhoto {
+  width: 130px;
+  height: 90px;
+  object-fit: contain;
+  margin: 12px 0;
+}
+.six .sixRoute {
+  padding: 0 0 0 20px;
+  list-style: none;
+}
+.six .sixRoute li {
+  padding: 11px 15px;
+  border-left: 2px solid var(--lines);
+  position: relative;
+}
+.six .sixRoute li:before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--orange);
+  border-radius: 50%;
+  left: -6px;
+  top: 17px;
+}
+.six summary {
+  cursor: pointer;
+  color: var(--accent6);
+  font-weight: 600;
+}
+.six progress {
+  width: 100%;
+  accent-color: var(--orange);
+}
+@media (max-width: 700px) {
+  dialog.six {
+    width: 100%;
+    height: 94dvh;
+    margin: auto 0 0;
+    border-radius: 17px 17px 0 0;
+  }
+  .six .sixShell {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .six nav {
+    flex-direction: row;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--lines);
+  }
+  .immersive .six nav button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 9px;
+  }
+  .six main {
+    padding: 18px;
+  }
+  .six main :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  .six header,
+  .six footer {
+    padding: 10px 14px;
+  }
+  .six header {
+    font-size: 16px;
+  }
+  .six header small {
+    font-size: 11px;
+  }
+  .six .sixGrid {
+    gap: 4px;
+  }
+}
+@media (min-width: 701px) and (max-height: 800px) {
+  .vPanel:has(.sixLaunch) h1 {
+    margin: 11px 0;
+  }
+  .vPanel:has(.sixLaunch) .vOptions .art {
+    width: 49px;
+  }
+  .vPanel:has(.sixLaunch) .vOptions {
+    margin-top: 6px;
+  }
+}
+.sixTrack {
+  background: var(--soft);
+  height: 32px;
+  margin-block: 12px;
+  border-radius: 12px;
+  position: relative;
+  border: 1px solid var(--lines);
+}
+.sixTrack:before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 50%;
+  border-top: 2px dashed var(--muted);
+}
+.sixTrack span {
+  position: absolute;
+  top: 1px;
+  background: var(--orange);
+  color: #161616;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sixTrack span {
+    transition: left 2s linear;
+  }
+}
+.six main .sixFile {
+  margin: 0;
+}
+.six main .sixMain + .sixLink {
+  margin-left: 8px;
+}
+.six main button + button {
+  margin: 3px;
+}
+.six main .sixLine button {
+  margin: 0;
+}
+.six main .sixLine select {
+  min-width: 104px;
+}
+.six main textarea::placeholder {
+  color: var(--muted);
+}
+.six nav {
+  scrollbar-width: thin;
+}
+.six main button.sixLink {
+  white-space: normal;
+}
+@media (max-width: 700px) {
+  .six nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .immersive .six nav button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    padding: 5px 1px;
+  }
+  .six main .sixLine select {
+    min-width: 84px;
+  }
+  .six main .sixFile,
+  .immersive .six main .sixLine button {
+    padding: 9px 8px;
+  }
+}
