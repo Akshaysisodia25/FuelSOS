@@ -68,35 +68,42 @@ for (const [name, commit] of Object.entries(versions)) {
       bundle: true,
       define: !commit ? { __V4_IMAGES__: JSON.stringify(embedded) } : {},
       // Resolve the shared booking form's artwork only in the experimental build.
-      plugins:
-        !commit
-          ? [
-              {
-                name: "v4-artwork",
-                setup(builder) {
-                  if (name === "v5") {
-                    builder.onResolve({ filter: /^\.\/town\.js$/ }, () => ({
-                      path: join(root, "lab/v5/town.js"),
-                    }));
-                    builder.onResolve({ filter: /^\/town\.webp$/ }, () => ({
-                      path: "/district.webp", external: true,
-                    }));
-                  }
-                  if (hosted)
-                    builder.onLoad({ filter: /Account\.jsx$/ }, ({ path }) => ({
-                      loader: "jsx",
-                      contents: readFileSync(path, "utf8").replace(
-                        '<div className="account" aria-busy={busy}>',
-                        '<div className="account" aria-busy={busy}><p>Temporary simulation · Use test details only. Accounts and bookings may reset.</p>',
-                      ),
-                    }));
-                  builder.onResolve({ filter: /^\.\/Artwork\.jsx$/ }, () => ({
-                    path: join(root, "lab/v4/Artwork.jsx"),
+      plugins: !commit
+        ? [
+            {
+              name: "v4-artwork",
+              setup(builder) {
+                if (name === "v5") {
+                  builder.onResolve(
+                    { filter: /\/GLTFLoader\.js$/ },
+                    ({ importer }) => {
+                      if (importer === join(root, "lab/v4/render.js"))
+                        return { path: join(root, "lab/v5/loader.js") };
+                    },
+                  );
+                  builder.onResolve({ filter: /^\.\/town\.js$/ }, () => ({
+                    path: join(root, "lab/v5/town.js"),
                   }));
-                },
+                  builder.onResolve({ filter: /^\/town\.webp$/ }, () => ({
+                    path: "/district.webp",
+                    external: true,
+                  }));
+                }
+                if (hosted)
+                  builder.onLoad({ filter: /Account\.jsx$/ }, ({ path }) => ({
+                    loader: "jsx",
+                    contents: readFileSync(path, "utf8").replace(
+                      '<div className="account" aria-busy={busy}>',
+                      '<div className="account" aria-busy={busy}><p>Temporary simulation · Use test details only. Accounts and bookings may reset.</p>',
+                    ),
+                  }));
+                builder.onResolve({ filter: /^\.\/Artwork\.jsx$/ }, () => ({
+                  path: join(root, "lab/v4/Artwork.jsx"),
+                }));
               },
-            ]
-          : [],
+            },
+          ]
+        : [],
       write: false,
       outdir: "dist",
       nodePaths: [resolve("node_modules"), resolve("../node_modules")],
@@ -126,7 +133,11 @@ for (const [name, commit] of Object.entries(versions)) {
 }
 for (let i = 0; i < 6; i++)
   add("car" + i + ".glb", readFileSync("lab/models/car" + i + ".glb"));
-if (!hosted) add("district.webp", readFileSync("lab/v5/district.webp"));
+if (!hosted) {
+  add("district.webp", readFileSync("lab/v5/district.webp"));
+  for (let i = 0; i < 6; i++)
+    add("v5-car" + i + ".glb", readFileSync("lab/v5/models/car" + i + ".glb"));
+}
 for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
@@ -148,7 +159,7 @@ createServer((req, res) => {
   if (
     asset &&
     (req.method === "GET" ||
-      (req.method === "HEAD" && url.pathname.startsWith("/v4-")))
+      (req.method === "HEAD" && /^\/v[45]-/.test(url.pathname)))
   ) {
     const gzip = /\bgzip\b/.test(req.headers["accept-encoding"]);
     if (gzip) res.setHeader("Content-Encoding", "gzip");
