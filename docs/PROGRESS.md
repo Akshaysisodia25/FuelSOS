@@ -30,3 +30,7 @@
 ## V5 city preview · 28 December 2026
 
 Added an opt-in detailed neighbourhood, atmospheric lighting, a textured boulevard and a matching offline-rendered fallback. Verified the build, all lab bundles and 23 tests. Browser checks at 1280 × 800, 751 × 854 and 390 × 844 included camera rotation, reset and Workshop opening Mechanical breakdown in simulation. Local experiment only. No backend or production target changes.
+
+## V5 vehicles · 28 December 2026
+
+Updated all six vehicles, preserving V4 and the city layout. Checked fleet bounds, indexed geometry, materials and total bytes. All 24 tests and the build passed. All six served models matched local assets. Inspected the street fleet and five garage models. During a browser viewport override the old garage frame briefly persisted after switching to Truck. The truck rendered correctly at native size and on a fresh mobile load.

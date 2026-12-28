@@ -52,3 +52,9 @@ V4 models originate in lab/v4/models.js and the town generator. The nine 192 × 
 Local experiment on experiment/realistic-v5 at 7535421. The lab substitutes only the city module and poster for V5. The V4 interface, markers, vehicle models and simulation backend remain shared. V3 is still the lab default and hosted builds still target V4. Original procedural streets and buildings live in lab/v5, with the V4 service structures adapted for V5. The WebP is a Blender Cycles render of these meshes and the parked vehicle layout.
 
 From FuelSOS-Lab with a clean working tree, run `git switch experiment/realistic-v5` then `FUELSOS_PORT=4177 npm run lab` and open http://127.0.0.1:4177/?ui=v5. Switch to /?ui=v4 to compare. For the exact original snapshot stop the server, run `git switch backup/immersive-v4` (cdb792f) and restart the lab. To inspect the exact V5 city snapshot run `git switch --detach 7535421`.
+
+## V5 vehicle update
+
+The latest experiment/realistic-v5 uses its own six original GLBs in lab/v5/models for the city and garage. Run `node lab/v5/export.js` from FuelSOS-Lab to rebuild from fleet.js. V5 alone uses loader.js for the local reflection map and asset routes. Blender rendered district.webp from the updated vehicle meshes with the original city layout.
+
+Run `FUELSOS_PORT=4179 npm run lab` and visit http://127.0.0.1:4179/?ui=v5. To inspect the city before the fleet update, stop the server, use a clean working tree, run `git switch backup/v5-city` (236add5), and restart the lab. Return using `git switch experiment/realistic-v5`.
