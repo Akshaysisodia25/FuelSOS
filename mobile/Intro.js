@@ -4,9 +4,7 @@ import {
   Animated,
   Easing,
   Platform,
-  Pressable,
   StyleSheet,
-  Text,
   useColorScheme,
   useWindowDimensions,
   View,
@@ -59,7 +57,7 @@ export function HeaderLogo() {
   );
 }
 
-export default function Intro({ finish, emergency, prepare }) {
+export default function Intro({ finish, prepare }) {
   const dark = useColorScheme() === "dark";
   const { width, height } = useWindowDimensions();
   const size = Math.min(width * 0.18, height * 0.32, 98);
@@ -174,22 +172,6 @@ export default function Intro({ finish, emergency, prepare }) {
           </>
         )}
       </View>
-      <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={emergency}
-          style={styles.sos}
-        >
-          <Text style={styles.danger}>Emergency help</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={finish}
-          style={styles.skip}
-        >
-          <Text style={styles.label}>Skip intro ›</Text>
-        </Pressable>
-      </View>
     </Animated.View>
   );
 }
@@ -205,16 +187,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#fff",
   },
-  actions: {
-    position: "absolute",
-    bottom: 28,
-    left: 16,
-    right: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  skip: { backgroundColor: "#f4f3f0", padding: 15, borderRadius: 14 },
-  sos: { backgroundColor: "#fff1ef", padding: 15, borderRadius: 14 },
-  danger: { fontWeight: "700", color: "#a22c19" },
-  label: { fontWeight: "700", color: "#232323" },
 });

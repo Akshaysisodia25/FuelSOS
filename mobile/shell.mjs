@@ -13,7 +13,7 @@ export function configure(b) {
     }));
   }
   adapt(/v6\/Intro\.jsx$/, (s) =>
-    replace(s, "let seen = false", "let seen = true"),
+    replace(s, s.slice(s.indexOf("export function Intro(")), "export function Intro() { return null; }"),
   );
   adapt(/src\/App\.jsx$/, (s) =>
     replace(
@@ -80,7 +80,7 @@ export function packageShell(files) {
   const page =
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
     css +
-    '</style></head><body><div id="root">FuelSOS · Loading simulation… In danger? Call 112.</div>' +
+    '</style></head><body><div id="root"></div>' +
     script("window.fleet=" + JSON.stringify(cars) + ";") +
     script(readFileSync("mobile/bridge.js", "utf8")) +
     script(readFileSync("node_modules/leaflet/dist/leaflet.js", "utf8")) +

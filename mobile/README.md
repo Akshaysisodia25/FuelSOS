@@ -41,3 +41,7 @@ The mobile emergency icon belongs to the header beside My bookings. It scrolls a
 ### 0.2.6 · Build 9
 
 The native launch overlay uses explicit edges. Its animation waits for a nonzero layout and two animation frames. The WebView mounts after the reveal begins. Android foreground returns replay the logo unless a device tool is open. Reduced motion shows a short still image. Check cold and warm starts on a phone.
+
+### 0.2.7 · Build 10
+
+Logo-only startup. No splash buttons or interim emergency message. Emergency guidance remains in the mobile header after startup.

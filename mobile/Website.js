@@ -154,10 +154,6 @@ export default function Website({ fallback, tools }) {
     });
     return () => sub.remove();
   }, [receive, mode, ready, opening, finish]);
-  const emergency = () => {
-    finish();
-    setMode("sos");
-  };
   return (
     <View style={{ flex: 1 }}>
       <View
@@ -197,14 +193,7 @@ export default function Website({ fallback, tools }) {
           />
         )}
       </View>
-      {!ready && !opening && !mode && (
-        <Pressable onPress={emergency} style={styles.loading}>
-          <Text>Emergency help · 112</Text>
-        </Pressable>
-      )}
-      {opening && (
-        <Intro prepare={prepare} finish={finish} emergency={emergency} />
-      )}
+      {opening && <Intro prepare={prepare} finish={finish} />}
       {mode && mode !== "fallback" && tools(mode, () => setMode(null))}
       {mode === "fallback" && (
         <View style={styles.overlay}>
@@ -226,14 +215,6 @@ export default function Website({ fallback, tools }) {
   );
 }
 const styles = StyleSheet.create({
-  loading: {
-    position: "absolute",
-    bottom: 25,
-    left: 16,
-    padding: 14,
-    backgroundColor: "#fff1ef",
-    borderRadius: 12,
-  },
   overlay: {
     position: "absolute",
     left: 0,

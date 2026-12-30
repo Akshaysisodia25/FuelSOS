@@ -126,24 +126,7 @@ function DeviceTools({ mode, close }) {
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View style={s.cover}>
         <View style={[s.sheet, { maxHeight: "92%" }]}>
-          {mode === "sos" ? (
-            <>
-              <Text style={s.heading}>Emergency help</Text>
-              <Text style={s.meta}>
-                {findings[7]} The dialler opens a real number.
-              </Text>
-              <Button
-                title="Open dialler for 112"
-                action={() =>
-                  Linking.openURL("tel:112").catch(() =>
-                    Alert.alert("Dial 112 manually"),
-                  )
-                }
-              />
-            </>
-          ) : (
-            <Profile mode={mode} Button={Button} />
-          )}
+          <Profile mode={mode} Button={Button} />
           <Button quiet title="Close" action={close} />
         </View>
       </View>

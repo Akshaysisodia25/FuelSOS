@@ -87,3 +87,7 @@ Moved the V6 phone emergency action into the account row. The desktop panel is u
 ### 2026-12-30 · Android launch visibility
 
 Replaced the unavailable native absoluteFillObject helper, gated the animation on layout and deferred the first WebView mount. Verified Expo preview frames at 390 × 844, Android and web exports, lint and 32 tests. Physical Android verification pending.
+
+### 2026-12-30 · Logo-only startup
+
+Removed the launch controls, intermediate 112 label and redundant embedded intro in Android. Verified initial mark, full wordmark and post-launch emergency header in the mobile preview. Build 10 supersedes the unpublished build 9.
