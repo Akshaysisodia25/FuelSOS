@@ -62,3 +62,7 @@ Verified https://fuelsos-v6-demo.vercel.app/ serves the V6 bundle and Copilot. H
 ### 2026-12-28 · Android 0.2
 
 The mobile branch now uses a self-contained 3D WebView with V5 lighting, vehicles and hit testing. Added opt-in foreground positioning, V6 password sessions, Android local booking reminders and device-authenticated, encrypted history. Production web projects are unchanged. Expo exports, mobile lint, local HTTP login tests, area matching and 12 simulated histories passed. Browser checks covered city lighting, service pin selection and cancellation history. Use Android version code 3 for the canvas sizing fix. Physical device permission prompts, notification timing, biometrics, rendering and cookie retention still need actual device testing.
+
+### 2026-12-30 · Opening animation
+
+V6 and Android 0.2.1 (code 4) play the supplied silent FuelSOS_logo_reveal.mp4 on full load or cold launch. expo-video uses a bundled copy. Skip, emergency access, reduced motion and a timeout keep assistance available. The website preview passed playback, automatic dismissal and emergency checks. The Expo browser preview passed playback and skip checks. All versions compiled and 30 tests, mobile lint and mobile checks passed. Native playback needs device testing.

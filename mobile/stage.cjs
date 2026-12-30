@@ -5,6 +5,7 @@ const dir = fs.mkdtempSync("../.private/android-");
 for (const file of [
   "index.js",
   "App.js",
+  "Intro.js",
   "City.js",
   "device.js",
   "device.web.js",

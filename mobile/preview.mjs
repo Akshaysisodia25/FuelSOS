@@ -47,6 +47,7 @@ createServer(async (req, res) => {
         ".html": "text/html",
         ".js": "text/javascript",
         ".css": "text/css",
+        ".mp4": "video/mp4",
         ".webp": "image/webp",
         ".png": "image/png",
       }[extname(file)] || "application/octet-stream",

@@ -2,7 +2,7 @@
   "expo": {
     "name": "FuelSOS",
     "slug": "fuelsos-android",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
@@ -12,7 +12,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "allowBackup": false,
-      "versionCode": 3
+      "versionCode": 4
     },
     "platforms": [
       "android",
@@ -22,7 +22,8 @@
       "expo-secure-store",
       "expo-location",
       "expo-notifications",
-      "expo-local-authentication"
+      "expo-local-authentication",
+      "expo-video"
     ],
     "extra": {
       "eas": {

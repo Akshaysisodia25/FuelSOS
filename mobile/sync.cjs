@@ -14,3 +14,8 @@ for (const file of [
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(path.join(__dirname, "..", file), dest);
 }
+
+fs.copyFileSync(
+  path.join(__dirname, "../lab/v6/FuelSOS_logo_reveal.mp4"),
+  path.join(__dirname, "shared/FuelSOS_logo_reveal.mp4"),
+);

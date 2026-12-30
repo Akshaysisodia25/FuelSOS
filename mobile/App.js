@@ -17,6 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { services } from "./shared/src/catalog";
 import { places } from "./shared/src/places";
 import { infer, compare, scenarios, findings } from "./shared/lab/v6/logic";
+import Intro from "./Intro";
 import City from "./City.js";
 import Profile from "./Profile";
 import { position, read, save, notify } from "./device";
@@ -117,6 +118,8 @@ export default function App() {
   );
 }
 function Rescue() {
+  const [opening, setOpening] = useState(true);
+  const finishIntro = React.useCallback(() => setOpening(false), []);
   const [gps, gpsNote] = useState("");
   async function detect() {
     gpsNote("Locating…");
@@ -218,7 +221,20 @@ function Rescue() {
   const remaining = c ? Math.max(0, Math.ceil((c.arrival - now) / 1000)) : 0;
   return (
     <View style={s.page}>
-      <View style={s.bar}>
+      {opening && (
+        <Intro
+          finish={finishIntro}
+          emergency={() => {
+            finishIntro();
+            show("sos");
+          }}
+        />
+      )}
+      <View
+        style={s.bar}
+        accessibilityElementsHidden={opening}
+        importantForAccessibility={opening ? "no-hide-descendants" : "auto"}
+      >
         <Text style={s.logo}>
           Fuel<Text style={{ color: "#EA5100" }}>SOS</Text>
         </Text>
@@ -233,6 +249,8 @@ function Rescue() {
         </Tap>
       </View>
       <ScrollView
+        accessibilityElementsHidden={opening}
+        importantForAccessibility={opening ? "no-hide-descendants" : "auto"}
         ref={scroll}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.content}
@@ -251,9 +269,11 @@ function Rescue() {
         )}
         {service === null ? (
           <>
-            <City
-              pick={(id) => (id === "garage" ? show("garage") : select(id))}
-            />
+            {!opening && (
+              <City
+                pick={(id) => (id === "garage" ? show("garage") : select(id))}
+              />
+            )}
             <TextInput
               accessibilityLabel="Describe your issue"
               placeholder="Try “Bike start nahi ho rahi”"
