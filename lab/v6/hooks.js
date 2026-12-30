@@ -5,6 +5,9 @@ function change(content, anchor, replacement) {
   return content.replace(anchor, replacement);
 }
 export function hooks(builder) {
+  builder.onLoad({ filter: /FuelSOS_logo_reveal\.mp4$/ }, ({path}) => ({
+    contents: readFileSync(path), loader: "binary"
+  }));
   builder.onLoad({ filter: /v4\/Experience\.jsx$/ }, ({ path }) => {
     let src = readFileSync(path, "utf8");
     src = change(src, '<div className="worldbar">', '<Intro show={show}/><div className="worldbar">');
