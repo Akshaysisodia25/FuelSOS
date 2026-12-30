@@ -10,7 +10,7 @@ const root = resolve("web-build"),
   port = Number(process.env.PORT || 4207);
 createServer(async (req, res) => {
   try {
-    if (/^\/api\/(register|login|logout|state)$/.test(req.url))
+    if (/^\/api\/(login|register|logout|state|vehicle|remove|search|book|transition|dispute|review)$/.test(req.url))
       return serve(req, res, req.url.slice(5), db);
     if (req.url === "/api/v6" && req.method === "POST") {
       const chunks = [];
@@ -20,7 +20,7 @@ createServer(async (req, res) => {
           return res.writeHead(413).end();
       }
       const data = JSON.parse(Buffer.concat(chunks));
-      if (!["create", "approve", "read", "leave", "finish"].includes(data.op))
+      if (["vision","diagnose"].includes(data.op))
         return res.writeHead(400).end();
       const { Readable } = await import("node:stream");
       return v6(

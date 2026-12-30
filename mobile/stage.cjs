@@ -6,6 +6,7 @@ for (const file of [
   "index.js",
   "branding",
   "App.js",
+  "Website.js",
   "Intro.js",
   "City.js",
   "device.js",

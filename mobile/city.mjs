@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -51,3 +52,5 @@ writeFileSync(
   "mobile/shared/world.js",
   "export default " + JSON.stringify(page),
 );
+
+execFileSync(process.execPath, ["lab/preview.js", "--android-v6"], {stdio:"inherit"});

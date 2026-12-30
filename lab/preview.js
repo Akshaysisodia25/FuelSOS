@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
-const hosted = process.argv.includes("--vercel-v6") ? "v6" : process.argv.includes("--vercel-v5")
+const android = process.argv.includes("--android-v6") ? await import("../mobile/shell.mjs") : null;
+const hosted = android || process.argv.includes("--vercel-v6") ? "v6" : process.argv.includes("--vercel-v5")
   ? "v5"
   : process.argv.includes("--vercel")
     ? "v4"
@@ -83,6 +84,7 @@ for (const [name, commit] of Object.entries(versions)) {
               name: "v4-artwork",
               setup(builder) {
                 if (name === "v5" || name === "v6") {
+                  android?.configure(builder);
                   if (name === "v6") hooks(builder);
                   themeHooks(builder);
                   builder.onResolve(
@@ -123,7 +125,7 @@ for (const [name, commit] of Object.entries(versions)) {
       external: ["/night.webp", "/road.webp", "/town.webp"],
       loader: { ".png": "dataurl" },
       format: "esm",
-      splitting: true,
+      splitting: !android,
       chunkNames: name + "-[hash]",
     });
     for (const file of output.outputFiles)
@@ -157,6 +159,10 @@ if (!hosted || hosted === "v6") {
   add("v6-mark.png", readFileSync("lab/v6/v6-mark.png"));
   const worker = readFileSync("lab/v6/worker.js", "utf8");
   add("v6-worker.js", Buffer.from(worker.replaceAll("__HOSTED__", String(!!hosted))));
+}
+if (android) {
+  android.packageShell(files);
+  process.exit(0);
 }
 if (hosted) {
   await (await import("./vercel.js")).stage(files, hosted);

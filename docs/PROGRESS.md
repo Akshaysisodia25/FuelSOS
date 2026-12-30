@@ -75,3 +75,7 @@ Traced the lightning mark from the supplied intro at 3 seconds. Added the V6 fav
 
 Replaced the V6 and Expo video intros and header logos with shared artwork from the project clip. Checked desktop and phone layouts, night mode, same-tab reload and reduced motion in the browser. All 30 tests and UI compilation passed. Expo lint and Android/web export passed. Typecheck skipped this JS project. The automated Android smoke command timed out starting its detached server. No adb or emulator available for device tests. This revision is local only.
 Manual Metro startup and Android bundle request succeeded on port 8094.
+
+### 2026-12-30 · Android V6 responsive preview
+
+Android build 7 uses the V6 React entry, mobile styles, service images, Leaflet and six city models in the existing WebView. A narrow message interface connects pickup GPS, device history and reminders. Expo still owns the vector splash. Build 6 was superseded before release. Android and web export, lint, 32 tests and the phone-sized browser preview passed. The Android emulator and physical device were unavailable.

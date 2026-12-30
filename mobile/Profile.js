@@ -83,7 +83,11 @@ export default function Profile({ mode, Button }) {
       contentContainerStyle={{ gap: 12 }}
     >
       <Text style={{ fontWeight: "800", fontSize: 23 }}>
-        {mode === "history" ? "Booking history" : "My account"}
+        {mode === "history"
+          ? "Booking history"
+          : mode === "alerts"
+            ? "Android alerts"
+            : "My account"}
       </Text>
       {mode === "history" ? (
         <>
@@ -136,50 +140,54 @@ export default function Profile({ mode, Button }) {
         </>
       ) : (
         <>
-          <Text>
-            Temporary V6 account. Use a test email and a unique demo password.
-            Accounts can reset.
-          </Text>
-          {account ? (
+          {mode !== "alerts" && (
             <>
-              <Text>{account.email}</Text>
-              <Button
-                title="Sign out"
-                disabled={busy}
-                action={() => auth("logout")}
-              />
-            </>
-          ) : (
-            <>
-              <TextInput
-                accessibilityLabel="Email"
-                style={input}
-                placeholder="Email"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                value={email}
-                onChangeText={setEmail}
-              />
-              <TextInput
-                accessibilityLabel="Password"
-                style={input}
-                placeholder="Password · 12+ characters"
-                secureTextEntry
-                maxLength={128}
-                value={password}
-                onChangeText={setPassword}
-              />
-              <Button
-                title="Sign in"
-                disabled={busy}
-                action={() => auth("login")}
-              />
-              <Button
-                quiet
-                title="Create demo account"
-                disabled={busy}
-                action={() => auth("register")}
-              />
+              <Text>
+                Temporary V6 account. Use a test email and a unique demo
+                password. Accounts can reset.
+              </Text>
+              {account ? (
+                <>
+                  <Text>{account.email}</Text>
+                  <Button
+                    title="Sign out"
+                    disabled={busy}
+                    action={() => auth("logout")}
+                  />
+                </>
+              ) : (
+                <>
+                  <TextInput
+                    accessibilityLabel="Email"
+                    style={input}
+                    placeholder="Email"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    value={email}
+                    onChangeText={setEmail}
+                  />
+                  <TextInput
+                    accessibilityLabel="Password"
+                    style={input}
+                    placeholder="Password · 12+ characters"
+                    secureTextEntry
+                    maxLength={128}
+                    value={password}
+                    onChangeText={setPassword}
+                  />
+                  <Button
+                    title="Sign in"
+                    disabled={busy}
+                    action={() => auth("login")}
+                  />
+                  <Button
+                    quiet
+                    title="Create demo account"
+                    disabled={busy}
+                    action={() => auth("register")}
+                  />
+                </>
+              )}
             </>
           )}
           <Pressable

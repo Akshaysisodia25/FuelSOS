@@ -25,3 +25,11 @@ The source outline in ../lab/v6/mark.svg comes from the supplied FuelSOS intro. 
 ### 0.2.3 development preview
 
 Run npm run bundle and npm run preview from mobile for the browser preview. The sync step copies the shared vector data. The launch animation uses system appearance and honors reduced motion. The existing header stays on its original white surface. Verify cold launch, dark and light appearance, reduced motion, Skip intro and Emergency help on an Android device before publishing build 6.
+
+### Android 0.2.4 · Build 7
+
+The default screen now uses the V6 responsive React UI compiled into the APK. The existing React Native WebView renders the bundled city and booking interface. Expo manages the animated launch screen, foreground location permission, local reminders and protected device history. Open My bookings or Sign in for Device history and Android alerts. The older native screen remains available automatically if the V6 renderer fails. Tap Return to FuelSOS to retry.
+
+Install dependencies in the repository root and mobile. From mobile run `npm run bundle` then `npm run preview` to inspect the packaged page. The browser preview uses an iframe and temporary local simulation. The Android app uses the existing Vercel simulation origin for server calls. Map tiles, authentication and bookings need internet access. Use demo accounts only. Android WebView rendering, GPS permission, alerts and biometrics need device testing.
+
+The phone UI begins with the same source entry as V6. Changes to the website need a fresh APK to update the bundled screens. The site itself is unaffected by the mobile build.
