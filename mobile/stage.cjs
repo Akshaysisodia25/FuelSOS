@@ -4,6 +4,7 @@ const fs = require("node:fs"),
 const dir = fs.mkdtempSync("../.private/android-");
 for (const file of [
   "index.js",
+  "branding",
   "App.js",
   "Intro.js",
   "City.js",

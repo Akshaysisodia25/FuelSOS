@@ -31,7 +31,9 @@ export async function stage(files, version = "v4") {
     );
   const html = readFileSync("public/index.html", "utf8")
     .replaceAll("/main.", "/" + version + ".")
-    .replace("</head>", '<link rel="icon" href="/v4-service0.webp"></head>');
+    .replace("</head>", version === "v6"
+      ? '<link rel="icon" type="image/png" sizes="64x64" href="/v6-mark.png"></head>'
+      : '<link rel="icon" href="/v4-service0.webp"></head>');
   writeFileSync(join(out, "index.html"), html);
   writeFileSync(
     join(dir, "package.json"),

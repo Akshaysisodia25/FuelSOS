@@ -17,3 +17,7 @@ Uses React Native and Expo SDK 58. This is a simulation for Yamunanagar, Haryana
 Install the repository dependencies first. In mobile run `npm ci`, then `npm start` for Expo Go. Run `npm run bundle` for Android Hermes and web exports, then `npm run preview` for http://127.0.0.1:4207/. The loopback browser preview uses an in-memory simulation and tab-only history. Device unlock and notifications require Android. Native requests use https://fuelsos-v6-demo.vercel.app. Run `TEST_LOCAL_AUTH=1 node checks.mjs` with the preview active and `npm run lint`. A fresh postinstall stages shared logic and assets via sync.cjs and city.mjs. The generated files are excluded from Git.
 
 For a signed test build run `node stage.cjs` after bundling. Use only the printed staging directory with npm ci, exclude node_modules/ and .expo/ in .easignore and point EAS_PROJECT_ROOT there. Run `EAS_NO_VCS=1 eas build -p android --profile preview` from that directory with the authorized Expo account. Signing keys stay on Expo. Never upload the repository's private directory, local database or environment files.
+
+### Launcher assets
+
+The source outline in ../lab/v6/mark.svg comes from the supplied FuelSOS intro. The 1024 px PNGs under branding include a white legacy tile, a transparent adaptive foreground and a monochrome mask for themed icons. Keep branding in the standalone build allowlist. Launcher changes require installing a new APK.

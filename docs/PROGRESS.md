@@ -66,3 +66,7 @@ The mobile branch now uses a self-contained 3D WebView with V5 lighting, vehicle
 ### 2026-12-30 · Opening animation
 
 V6 and Android 0.2.1 (code 4) play the supplied silent FuelSOS_logo_reveal.mp4 on full load or cold launch. expo-video uses a bundled copy. Skip, emergency access, reduced motion and a timeout keep assistance available. The website preview passed playback, automatic dismissal and emergency checks. The Expo browser preview passed playback and skip checks. All versions compiled and 30 tests, mobile lint and mobile checks passed. Native playback needs device testing.
+
+### 2026-12-30 · V6 launcher and tab icons
+
+Traced the lightning mark from the supplied intro at 3 seconds. Added the V6 favicon and Expo Android 0.2.2 (5) launcher assets. Android and web exports, UI compilation and 30 tests passed. Device launcher check pending.

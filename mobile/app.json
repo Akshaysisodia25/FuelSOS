@@ -2,7 +2,7 @@
   "expo": {
     "name": "FuelSOS",
     "slug": "fuelsos-android",
-    "version": "0.2.1",
+    "version": "0.2.2",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
@@ -12,7 +12,12 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "allowBackup": false,
-      "versionCode": 4
+      "versionCode": 5,
+      "adaptiveIcon": {
+        "foregroundImage": "./branding/foreground.png",
+        "backgroundColor": "#ffffff",
+        "monochromeImage": "./branding/mono.png"
+      }
     },
     "platforms": [
       "android",
@@ -30,6 +35,10 @@
         "projectId": "21e19d38-e61c-47ea-8673-07fbe2678207"
       }
     },
-    "owner": "akshay_sisiodia"
+    "owner": "akshay_sisiodia",
+    "icon": "./branding/icon.png",
+    "web": {
+      "favicon": "./branding/favicon.png"
+    }
   }
 }
