@@ -66,3 +66,7 @@ The new 64 px V6 favicon comes from the lightning mark traced from the supplied 
 ### 2026-12-30 · V6 vector branding
 
 Use shared vector paths and Framer Motion for the V6 signature and session intro. Preserve the original clip outside the public bundle. Verified browser layouts, reduced motion and same-tab reload locally.
+
+### 2026-12-30 · V6 logo-only web startup
+
+The 1.75-second intro opens once per tab session with no buttons or interim loading copy. Emergency guidance stays in the mobile header and desktop service panel. Verified the mobile opening and emergency dialog at 390 px. All 30 tests passed.

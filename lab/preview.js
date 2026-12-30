@@ -1,3 +1,4 @@
+import { launchHTML } from "./v6/launch.js";
 import { hooks } from "./v6/hooks.js";
 import { v6 } from "./v6/server.js";
 import { themeHooks } from "./v5/integrate.js";
@@ -195,7 +196,7 @@ createServer((req, res) => {
     const end = res.end.bind(res);
     res.end = (data) =>
       end(
-        String(data)
+        launchHTML(String(data), ui)
           .replace(
             "</head>",
             ui === "v6" ? '<link rel="icon" type="image/png" sizes="64x64" href="/v6-mark.png"></head>'
