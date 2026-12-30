@@ -37,3 +37,7 @@ The phone UI begins with the same source entry as V6. Changes to the website nee
 ### 0.2.5 · Build 8
 
 The mobile emergency icon belongs to the header beside My bookings. It scrolls away with that row. Return to the top to access the guidance dialog.
+
+### 0.2.6 · Build 9
+
+The native launch overlay uses explicit edges. Its animation waits for a nonzero layout and two animation frames. The WebView mounts after the reveal begins. Android foreground returns replay the logo unless a device tool is open. Reduced motion shows a short still image. Check cold and warm starts on a phone.

@@ -83,3 +83,7 @@ Android build 7 uses the V6 React entry, mobile styles, service images, Leaflet 
 ### 2026-12-30 · Android build 8
 
 Moved the V6 phone emergency action into the account row. The desktop panel is unchanged. The mobile preview showed one accessible emergency action with a consistent 10 px top offset from its header before and after an 832 px scroll. Checked the 112 guidance and 320 and 393 px widths. No dispatch. The release targets 0.2.5 and supersedes build 7.
+
+### 2026-12-30 · Android launch visibility
+
+Replaced the unavailable native absoluteFillObject helper, gated the animation on layout and deferred the first WebView mount. Verified Expo preview frames at 390 × 844, Android and web exports, lint and 32 tests. Physical Android verification pending.

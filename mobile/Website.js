@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
+  AppState,
   BackHandler,
   Linking,
   Platform,
@@ -58,7 +59,24 @@ export default function Website({ fallback, tools }) {
   const [opening, setOpening] = useState(true);
   const [ready, setReady] = useState(false);
   const [attempt, retry] = useState(0);
-  const finish = React.useCallback(() => setOpening(false), []);
+  const [mounted, setMounted] = useState(web);
+  const prepare = React.useCallback(() => setMounted(true), []);
+  const finish = React.useCallback(() => {
+    setMounted(true);
+    setOpening(false);
+  }, []);
+  useEffect(() => {
+    if (web) return;
+    let background = AppState.currentState === "background";
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "background") background = true;
+      if (state === "active" && background) {
+        background = false;
+        if (!mode) setOpening(true);
+      }
+    });
+    return () => listener.remove();
+  }, [mode]);
   const fail = React.useCallback(() => setMode("fallback"), []);
   const receive = React.useCallback(async (raw) => {
     if (typeof raw !== "string" || raw.length > 2048) return;
@@ -103,10 +121,10 @@ export default function Website({ fallback, tools }) {
     }
   }, []);
   useEffect(() => {
-    if (ready || mode) return;
+    if (!mounted || ready || mode) return;
     const timer = setTimeout(fail, 15000);
     return () => clearTimeout(timer);
-  }, [ready, mode, fail]);
+  }, [mounted, ready, mode, fail]);
   useEffect(() => {
     if (web) {
       const listener = (e) => {
@@ -149,7 +167,7 @@ export default function Website({ fallback, tools }) {
           opening || mode ? "no-hide-descendants" : "auto"
         }
       >
-        {web ? (
+        {!mounted ? null : web ? (
           <iframe
             key={attempt}
             ref={frame}
@@ -184,7 +202,9 @@ export default function Website({ fallback, tools }) {
           <Text>Emergency help · 112</Text>
         </Pressable>
       )}
-      {opening && <Intro finish={finish} emergency={emergency} />}
+      {opening && (
+        <Intro prepare={prepare} finish={finish} emergency={emergency} />
+      )}
       {mode && mode !== "fallback" && tools(mode, () => setMode(null))}
       {mode === "fallback" && (
         <View style={styles.overlay}>
@@ -214,6 +234,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff1ef",
     borderRadius: 12,
   },
-  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "#fff" },
+  overlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: "#fff",
+  },
   back: { padding: 16, backgroundColor: "#fff3e8" },
 });
