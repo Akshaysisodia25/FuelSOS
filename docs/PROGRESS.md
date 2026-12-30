@@ -58,3 +58,7 @@ Run `node lab/preview.js --vercel-v6` to prepare an isolated V6 project. Upload 
 ### 2026-12-30 · V6 website opening animation
 
 Added the supplied five-second MP4 to V6 only. Skip intro, emergency help, automatic dismissal, reduced motion and media failure handling keep booking accessible. Browser-checked playback, emergency access and dismissal.
+
+### 2026-12-30 · V6 favicon
+
+The new 64 px V6 favicon comes from the lightning mark traced from the supplied video. Previous versions retain their icons. All UI versions compiled and 30 tests passed.

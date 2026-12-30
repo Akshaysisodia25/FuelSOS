@@ -154,6 +154,7 @@ for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
 if (!hosted || hosted === "v6") {
+  add("v6-mark.png", readFileSync("lab/v6/v6-mark.png"));
   add("v6-intro.mp4",readFileSync("lab/v6/FuelSOS_logo_reveal.mp4"));
   const worker = readFileSync("lab/v6/worker.js", "utf8");
   add("v6-worker.js", Buffer.from(worker.replaceAll("__HOSTED__", String(!!hosted))));
@@ -198,7 +199,8 @@ createServer((req, res) => {
         String(data)
           .replace(
             "</head>",
-            ui === "v4" || ui === "v5" || ui === "v6"
+            ui === "v6" ? '<link rel="icon" type="image/png" sizes="64x64" href="/v6-mark.png"></head>'
+            : ui === "v4" || ui === "v5"
               ? '<link rel="icon" type="image/webp" href="' +
                   serviceIcons[0].url +
                   '"></head>'
