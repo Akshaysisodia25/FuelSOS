@@ -79,3 +79,7 @@ Manual Metro startup and Android bundle request succeeded on port 8094.
 ### 2026-12-30 · Android V6 responsive preview
 
 Android build 7 uses the V6 React entry, mobile styles, service images, Leaflet and six city models in the existing WebView. A narrow message interface connects pickup GPS, device history and reminders. Expo still owns the vector splash. Build 6 was superseded before release. Android and web export, lint, 32 tests and the phone-sized browser preview passed. The Android emulator and physical device were unavailable.
+
+### 2026-12-30 · Android build 8
+
+Moved the V6 phone emergency action into the account row. The desktop panel is unchanged. The mobile preview showed one accessible emergency action with a consistent 10 px top offset from its header before and after an 832 px scroll. Checked the 112 guidance and 320 and 393 px widths. No dispatch. The release targets 0.2.5 and supersedes build 7.

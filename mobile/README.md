@@ -33,3 +33,7 @@ The default screen now uses the V6 responsive React UI compiled into the APK. Th
 Install dependencies in the repository root and mobile. From mobile run `npm run bundle` then `npm run preview` to inspect the packaged page. The browser preview uses an iframe and temporary local simulation. The Android app uses the existing Vercel simulation origin for server calls. Map tiles, authentication and bookings need internet access. Use demo accounts only. Android WebView rendering, GPS permission, alerts and biometrics need device testing.
 
 The phone UI begins with the same source entry as V6. Changes to the website need a fresh APK to update the bundled screens. The site itself is unaffected by the mobile build.
+
+### 0.2.5 · Build 8
+
+The mobile emergency icon belongs to the header beside My bookings. It scrolls away with that row. Return to the top to access the guidance dialog.

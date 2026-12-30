@@ -12,7 +12,7 @@ export function hooks(builder) {
     src = change(
       src,
       '<div className="vAccount">',
-      '<div className="vAccount"><Theme/>',
+      '<div className="vAccount"><Theme/><button type="button" className="headerEmergency" aria-label="Emergency help" onClick={()=>show("emergency")}><LifeBuoy/></button>',
     );
     src = change(
       src,
