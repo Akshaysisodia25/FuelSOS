@@ -155,7 +155,6 @@ for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
     add(name.split("/").pop(), readFileSync("lab/" + name));
 if (!hosted || hosted === "v6") {
   add("v6-mark.png", readFileSync("lab/v6/v6-mark.png"));
-  add("v6-intro.mp4",readFileSync("lab/v6/FuelSOS_logo_reveal.mp4"));
   const worker = readFileSync("lab/v6/worker.js", "utf8");
   add("v6-worker.js", Buffer.from(worker.replaceAll("__HOSTED__", String(!!hosted))));
 }

@@ -5,11 +5,9 @@ function change(content, anchor, replacement) {
   return content.replace(anchor, replacement);
 }
 export function hooks(builder) {
-  builder.onLoad({ filter: /FuelSOS_logo_reveal\.mp4$/ }, ({path}) => ({
-    contents: readFileSync(path), loader: "binary"
-  }));
   builder.onLoad({ filter: /v4\/Experience\.jsx$/ }, ({ path }) => {
     let src = readFileSync(path, "utf8");
+    src = change(src, '<i>\n            <Zap />\n          </i>\n          Fuel<span>SOS</span>', '<Brand/>');
     src = change(src, '<div className="worldbar">', '<Intro show={show}/><div className="worldbar">');
     src = change(
       src,
@@ -29,7 +27,7 @@ export function hooks(builder) {
     return {
       loader: "jsx",
       contents:
-        'import {Intro} from "../v6/Intro.jsx"; import {Theme} from "../v5/Theme.jsx"; import {Copilot} from "../v6/Copilot.jsx";\n' +
+        'import {Brand,Intro} from "../v6/Intro.jsx"; import {Theme} from "../v5/Theme.jsx"; import {Copilot} from "../v6/Copilot.jsx";\n' +
         src,
     };
   });

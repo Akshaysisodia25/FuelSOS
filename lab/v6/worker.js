@@ -8,6 +8,7 @@ self.addEventListener("install", (e) =>
         "/?ui=v6",
         "/v6.js",
         "/v6.css",
+        "/v6-mark.png",
         "/district.webp",
         "/night.webp",
         ...(__HOSTED__ ? ["/"] : ["/switch.js", "/switch.css"]),

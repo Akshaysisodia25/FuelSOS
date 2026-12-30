@@ -62,3 +62,7 @@ Added the supplied five-second MP4 to V6 only. Skip intro, emergency help, autom
 ### 2026-12-30 · V6 favicon
 
 The new 64 px V6 favicon comes from the lightning mark traced from the supplied video. Previous versions retain their icons. All UI versions compiled and 30 tests passed.
+
+### 2026-12-30 · V6 vector branding
+
+Use shared vector paths and Framer Motion for the V6 signature and session intro. Preserve the original clip outside the public bundle. Verified browser layouts, reduced motion and same-tab reload locally.

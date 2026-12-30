@@ -10,6 +10,7 @@
     "lab": "node lab/preview.js"
   },
   "dependencies": {
+    "framer-motion": "15.0.3",
     "jose": "6.2.13",
     "leaflet": "1.9.4",
     "lucide-react": "1.63.0",
