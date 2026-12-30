@@ -45,3 +45,7 @@ The native launch overlay uses explicit edges. Its animation waits for a nonzero
 ### 0.2.7 · Build 10
 
 Logo-only startup. No splash buttons or interim emergency message. Emergency guidance remains in the mobile header after startup.
+
+### 0.2.8 · Build 11
+
+The V6 shell is the only app UI. Android WebView sends the V6 origin with or without the trailing slash. Both are accepted. The previous 15-second fallback was removed. A main document failure or stopped renderer now offers Retry FuelSOS, which reopens the packaged V6 screen. The prior native interface is preserved in the android-v0.2.7 tag.

@@ -8,7 +8,7 @@ for (const file of [
   "App.js",
   "Website.js",
   "Intro.js",
-  "City.js",
+  "origin.js",
   "device.js",
   "device.web.js",
   "records.js",
@@ -18,7 +18,10 @@ for (const file of [
   "package-lock.json",
   "shared",
 ])
-  fs.cpSync(file, path.join(dir, file), { recursive: true, filter: (src) => !src.endsWith(".mp4") });
+  fs.cpSync(file, path.join(dir, file), {
+    recursive: true,
+    filter: (src) => !src.endsWith(".mp4") && !src.endsWith("world.js"),
+  });
 const pkg = require("./package.json");
 pkg.scripts = { start: "expo start" };
 fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg, null, 2));

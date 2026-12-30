@@ -42,3 +42,12 @@ test("mobile booking bridge sends receipt summaries without credentials, OTP or 
   window.onAccountRide("book",1,result);
   assert.equal(sent.length,3);
 });
+
+test("Android accepts origin-only and full V6 WebView messages and rejects unrelated sources", async () => {
+  const { acceptsShell } = await import("../../mobile/origin.js");
+  const origin = "https://fuelsos-v6-demo.vercel.app";
+  for (const url of [origin, origin + "/", "about:blank"]) assert.equal(acceptsShell(url), true);
+  for (const url of [undefined, "", "null", origin + ".example.org", origin + "/unexpected", "http://fuelsos-v6-demo.vercel.app"]) {
+    assert.equal(acceptsShell(url), false);
+  }
+});

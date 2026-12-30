@@ -91,3 +91,7 @@ Replaced the unavailable native absoluteFillObject helper, gated the animation o
 ### 2026-12-30 · Logo-only startup
 
 Removed the launch controls, intermediate 112 label and redundant embedded intro in Android. Verified initial mark, full wordmark and post-launch emergency header in the mobile preview. Build 10 supersedes the unpublished build 9.
+
+### 2026-12-30 · Android V6 navigation
+
+Removed the legacy UI from build 11, accepted both WebView origin forms and added a V6 retry action for load errors. Verified mobile preview navigation beyond 15 seconds, Android/web exports, lint and 33 tests. No physical phone available.

@@ -17,12 +17,13 @@ import { places } from "./shared/src/places";
 import Intro from "./Intro";
 import html from "./shared/shell";
 
-const baseUrl = "https://fuelsos-v6-demo.vercel.app/";
+import { acceptsShell, appOrigin } from "./origin";
+const baseUrl = appOrigin + "/";
 const source = { html, baseUrl };
 const web = Platform.OS === "web";
 const fill = { width: "100%", height: "100%", border: 0 };
 function allow({ url }) {
-  if (url === "about:blank" || url === baseUrl) return true;
+  if (acceptsShell(url)) return true;
   if (url.startsWith("https://www.openstreetmap.org/"))
     Linking.openURL(url).catch(() => Alert.alert("Map unavailable"));
   return false;
@@ -53,7 +54,7 @@ async function saveRide(c) {
   await notify(c.op, c);
 }
 
-export default function Website({ fallback, tools }) {
+export default function Website({ tools }) {
   const frame = useRef(null);
   const [mode, setMode] = useState(null);
   const [opening, setOpening] = useState(true);
@@ -77,7 +78,11 @@ export default function Website({ fallback, tools }) {
     });
     return () => listener.remove();
   }, [mode]);
-  const fail = React.useCallback(() => setMode("fallback"), []);
+  const [failed, setFailed] = useState(false);
+  const fail = React.useCallback(() => {
+    setReady(false);
+    setFailed(true);
+  }, []);
   const receive = React.useCallback(async (raw) => {
     if (typeof raw !== "string" || raw.length > 2048) return;
     let event;
@@ -88,6 +93,7 @@ export default function Website({ fallback, tools }) {
     }
     switch (event?.type) {
       case "ready":
+        setFailed(false);
         setReady(true);
         break;
       case "history":
@@ -120,11 +126,6 @@ export default function Website({ fallback, tools }) {
         break;
     }
   }, []);
-  useEffect(() => {
-    if (!mounted || ready || mode) return;
-    const timer = setTimeout(fail, 15000);
-    return () => clearTimeout(timer);
-  }, [mounted, ready, mode, fail]);
   useEffect(() => {
     if (web) {
       const listener = (e) => {
@@ -185,30 +186,37 @@ export default function Website({ fallback, tools }) {
             thirdPartyCookiesEnabled={false}
             setSupportMultipleWindows={false}
             onShouldStartLoadWithRequest={allow}
+            onLoadEnd={() =>
+              frame.current?.injectJavaScript(
+                'if(document.querySelector(".worldbar"))window.deviceAction("ready");true;',
+              )
+            }
             onError={fail}
             onRenderProcessGone={fail}
             onMessage={({ nativeEvent: e }) => {
-              if (e.url === baseUrl || e.url === "about:blank") receive(e.data);
+              if (acceptsShell(e.url)) receive(e.data);
             }}
           />
         )}
       </View>
       {opening && <Intro prepare={prepare} finish={finish} />}
-      {mode && mode !== "fallback" && tools(mode, () => setMode(null))}
-      {mode === "fallback" && (
+      {mode && tools(mode, () => setMode(null))}
+      {failed && !opening && (
         <View style={styles.overlay}>
+          <Text accessibilityRole="alert">
+            FuelSOS could not load. In danger? Call 112.
+          </Text>
           <Pressable
             accessibilityRole="button"
             style={styles.back}
             onPress={() => {
-              setReady(false);
+              setFailed(false);
               retry((n) => n + 1);
               setMode(null);
             }}
           >
-            <Text style={{ fontWeight: "700" }}>‹ Return to FuelSOS</Text>
+            <Text style={{ fontWeight: "700" }}>Retry FuelSOS</Text>
           </Pressable>
-          {fallback()}
         </View>
       )}
     </View>
@@ -222,6 +230,10 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    gap: 16,
   },
   back: { padding: 16, backgroundColor: "#fff3e8" },
 });
