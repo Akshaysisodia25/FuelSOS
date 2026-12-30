@@ -17,7 +17,7 @@ for (const file of [
   "package-lock.json",
   "shared",
 ])
-  fs.cpSync(file, path.join(dir, file), { recursive: true });
+  fs.cpSync(file, path.join(dir, file), { recursive: true, filter: (src) => !src.endsWith(".mp4") });
 const pkg = require("./package.json");
 pkg.scripts = { start: "expo start" };
 fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg, null, 2));

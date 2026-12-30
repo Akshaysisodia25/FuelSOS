@@ -7,6 +7,7 @@ for (const file of [
   "src/catalog.js",
   "src/places.js",
   "lab/v6/logic.js",
+  "lab/v6/brand.json",
   "lab/v5/district.webp",
   ...Array.from({ length: 9 }, (_, i) => "lab/v4/icons/service" + i + ".webp"),
 ]) {
@@ -14,8 +15,3 @@ for (const file of [
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(path.join(__dirname, "..", file), dest);
 }
-
-fs.copyFileSync(
-  path.join(__dirname, "../lab/v6/FuelSOS_logo_reveal.mp4"),
-  path.join(__dirname, "shared/FuelSOS_logo_reveal.mp4"),
-);

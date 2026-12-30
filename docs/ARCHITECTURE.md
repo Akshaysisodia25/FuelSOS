@@ -69,3 +69,9 @@ PK means primary key, U means unique and ? means optional in the workflow. Excep
 ## External boundaries
 
 The miniature town is fictional. Leaflet requests OpenStreetMap tiles for the viewed area. Tile failure can fall back to a schematic. GPS requires browser permission and sample locations remain available. Google identity is optional. Password login remains available when unconfigured. Payment, refunds, routes, fuel and driver movement stay simulated. [Hosted demo](../lab/hosted-api.js) uses instance-local memory and cannot guarantee session or job continuity.
+
+### V6 signature and startup
+
+The outlines in lab/v6/brand.json are traced from the supplied reveal at 3 seconds. Both platforms use a 600 × 150 view box. The original clip remains source material only. The V6 integration hook leaves V1–V5 alone. Framer Motion with LazyMotion coordinates SVG transforms and a 350 ms fade over the mounted homepage. Session storage gates the first display per tab with an in-memory fallback when storage is unavailable. Reduced motion skips the overlay. Emergency help, skip and a timeout allow immediate or automatic dismissal.
+
+Expo uses react-native-svg for the same paths, expo-system-ui for Android appearance and React Native Animated for native opacity and transforms. Keep both native packages aligned with the Expo SDK when upgrading. This removes the decoder and clip from new builds and avoids storing separate bitmap wordmarks. New native libraries require a fresh Android build.

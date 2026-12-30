@@ -2,9 +2,9 @@
   "expo": {
     "name": "FuelSOS",
     "slug": "fuelsos-android",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "android": {
       "package": "in.fuelsos.demo",
       "blockedPermissions": [
@@ -12,7 +12,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "allowBackup": false,
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "foregroundImage": "./branding/foreground.png",
         "backgroundColor": "#ffffff",
@@ -27,8 +27,7 @@
       "expo-secure-store",
       "expo-location",
       "expo-notifications",
-      "expo-local-authentication",
-      "expo-video"
+      "expo-local-authentication"
     ],
     "extra": {
       "eas": {

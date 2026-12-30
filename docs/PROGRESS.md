@@ -70,3 +70,8 @@ V6 and Android 0.2.1 (code 4) play the supplied silent FuelSOS_logo_reveal.mp4 o
 ### 2026-12-30 · V6 launcher and tab icons
 
 Traced the lightning mark from the supplied intro at 3 seconds. Added the V6 favicon and Expo Android 0.2.2 (5) launcher assets. Android and web exports, UI compilation and 30 tests passed. Device launcher check pending.
+
+### 2026-12-30 · Vector branding preview
+
+Replaced the V6 and Expo video intros and header logos with shared artwork from the project clip. Checked desktop and phone layouts, night mode, same-tab reload and reduced motion in the browser. All 30 tests and UI compilation passed. Expo lint and Android/web export passed. Typecheck skipped this JS project. The automated Android smoke command timed out starting its detached server. No adb or emulator available for device tests. This revision is local only.
+Manual Metro startup and Android bundle request succeeded on port 8094.

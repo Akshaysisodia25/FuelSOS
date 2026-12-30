@@ -21,3 +21,7 @@ For a signed test build run `node stage.cjs` after bundling. Use only the printe
 ### Launcher assets
 
 The source outline in ../lab/v6/mark.svg comes from the supplied FuelSOS intro. The 1024 px PNGs under branding include a white legacy tile, a transparent adaptive foreground and a monochrome mask for themed icons. Keep branding in the standalone build allowlist. Launcher changes require installing a new APK.
+
+### 0.2.3 development preview
+
+Run npm run bundle and npm run preview from mobile for the browser preview. The sync step copies the shared vector data. The launch animation uses system appearance and honors reduced motion. The existing header stays on its original white surface. Verify cold launch, dark and light appearance, reduced motion, Skip intro and Emergency help on an Android device before publishing build 6.

@@ -17,7 +17,7 @@ import { StatusBar } from "expo-status-bar";
 import { services } from "./shared/src/catalog";
 import { places } from "./shared/src/places";
 import { infer, compare, scenarios, findings } from "./shared/lab/v6/logic";
-import Intro from "./Intro";
+import Intro, { HeaderLogo } from "./Intro";
 import City from "./City.js";
 import Profile from "./Profile";
 import { position, read, save, notify } from "./device";
@@ -235,9 +235,7 @@ function Rescue() {
         accessibilityElementsHidden={opening}
         importantForAccessibility={opening ? "no-hide-descendants" : "auto"}
       >
-        <Text style={s.logo}>
-          Fuel<Text style={{ color: "#EA5100" }}>SOS</Text>
-        </Text>
+        <HeaderLogo />
         <Tap style={{ paddingVertical: 12 }} onPress={() => show("history")}>
           <Text style={s.tileText}>History</Text>
         </Tap>
@@ -546,7 +544,6 @@ const s = S.create({
     borderBottomWidth: 1,
     borderColor: "#efede8",
   },
-  logo: { fontSize: 25, letterSpacing: -1.3, fontWeight: "900" },
   sos: { backgroundColor: "#fff1ef", padding: 12, borderRadius: 12 },
   content: {
     paddingHorizontal: 18,
