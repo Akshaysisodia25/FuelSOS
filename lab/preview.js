@@ -35,6 +35,7 @@ const mime = {
   glb: "model/gltf-binary",
   woff2: "font/woff2",
   png: "image/png",
+  mp4: "video/mp4",
 };
 function add(name, buffer) {
   files.set("/" + name, {
@@ -153,6 +154,7 @@ for (const name of ["switch.js", "switch.css", "v4/town.webp", "v4/type.woff2"])
   if (existsSync("lab/" + name))
     add(name.split("/").pop(), readFileSync("lab/" + name));
 if (!hosted || hosted === "v6") {
+  add("v6-intro.mp4",readFileSync("lab/v6/FuelSOS_logo_reveal.mp4"));
   const worker = readFileSync("lab/v6/worker.js", "utf8");
   add("v6-worker.js", Buffer.from(worker.replaceAll("__HOSTED__", String(!!hosted))));
 }
@@ -175,7 +177,7 @@ createServer((req, res) => {
   if (
     asset &&
     (req.method === "GET" ||
-      (req.method === "HEAD" && /^\/v[45]-/.test(url.pathname)))
+      (req.method === "HEAD" && /^\/v[456]-/.test(url.pathname)))
   ) {
     const gzip = /\bgzip\b/.test(req.headers["accept-encoding"]);
     if (gzip) res.setHeader("Content-Encoding", "gzip");

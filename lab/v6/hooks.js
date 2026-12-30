@@ -7,6 +7,7 @@ function change(content, anchor, replacement) {
 export function hooks(builder) {
   builder.onLoad({ filter: /v4\/Experience\.jsx$/ }, ({ path }) => {
     let src = readFileSync(path, "utf8");
+    src = change(src, '<div className="worldbar">', '<Intro show={show}/><div className="worldbar">');
     src = change(
       src,
       '<div className="vAccount">',
@@ -25,7 +26,7 @@ export function hooks(builder) {
     return {
       loader: "jsx",
       contents:
-        'import {Theme} from "../v5/Theme.jsx"; import {Copilot} from "../v6/Copilot.jsx";\n' +
+        'import {Intro} from "../v6/Intro.jsx"; import {Theme} from "../v5/Theme.jsx"; import {Copilot} from "../v6/Copilot.jsx";\n' +
         src,
     };
   });

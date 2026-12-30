@@ -54,3 +54,7 @@ Limits include illustrative routes, inventory and guarantees, local-only family 
 ### 2026-12-28 · V6 standalone hosting
 
 Run `node lab/preview.js --vercel-v6` to prepare an isolated V6 project. Upload only the generated directory contents to a new Vercel project. This manual release does not track future branch pushes. V5 remains at 4c3253e. Tested the packaged function with a simulated flat tyre and a cross-origin rejection. All 30 tests and the version compiler passed.
+
+### 2026-12-30 · V6 website opening animation
+
+Added the supplied five-second MP4 to V6 only. Skip intro, emergency help, automatic dismissal, reduced motion and media failure handling keep booking accessible. Browser-checked playback, emergency access and dismissal.
