@@ -28,6 +28,8 @@ self.addEventListener("fetch", (e) => {
   if (
     url.origin !== location.origin ||
     e.request.method !== "GET" ||
+    e.request.headers.has("range") ||
+    url.pathname.endsWith(".mp4") ||
     !(
       (__HOSTED__ && url.pathname === "/") ||
       url.pathname + url.search === "/?ui=v6" ||
@@ -42,7 +44,7 @@ self.addEventListener("fetch", (e) => {
       const c = await caches.open(cacheName);
       try {
         const r = await fetch(e.request);
-        if (r.ok) await c.put(e.request, r.clone());
+        if (r.status === 200) await c.put(e.request, r.clone()).catch(() => {});
         return r;
       } catch {
         return (await c.match(e.request)) || Response.error();
