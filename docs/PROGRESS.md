@@ -95,3 +95,7 @@ Removed the launch controls, intermediate 112 label and redundant embedded intro
 ### 2026-12-30 · Android V6 navigation
 
 Removed the legacy UI from build 11, accepted both WebView origin forms and added a V6 retry action for load errors. Verified mobile preview navigation beyond 15 seconds, Android/web exports, lint and 33 tests. No physical phone available.
+
+## 30 December 2026 · Android 0.2.9
+
+Removed the foreground listener that reopened the intro. A remount in the same runtime now mounts V6 immediately. Expo preview also remembers startup per tab. Mobile lint, Android and web exports and all 35 tests passed. Verified preview refresh and Book assistance, plus live V6 refresh and My bookings without intro replay. Physical Android resume checks remain pending.

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
-  AppState,
   BackHandler,
   Linking,
   Platform,
@@ -15,6 +14,7 @@ import { history } from "./records";
 import { position, read, save, notify } from "./device";
 import { places } from "./shared/src/places";
 import Intro from "./Intro";
+import { shouldShowIntro, markIntroShown } from "./launch";
 import html from "./shared/shell";
 
 import { acceptsShell, appOrigin } from "./origin";
@@ -57,27 +57,18 @@ async function saveRide(c) {
 export default function Website({ tools }) {
   const frame = useRef(null);
   const [mode, setMode] = useState(null);
-  const [opening, setOpening] = useState(true);
+  const [opening, setOpening] = useState(() => shouldShowIntro(web));
   const [ready, setReady] = useState(false);
   const [attempt, retry] = useState(0);
-  const [mounted, setMounted] = useState(web);
+  const [mounted, setMounted] = useState(web || !opening);
   const prepare = React.useCallback(() => setMounted(true), []);
   const finish = React.useCallback(() => {
     setMounted(true);
     setOpening(false);
   }, []);
   useEffect(() => {
-    if (web) return;
-    let background = AppState.currentState === "background";
-    const listener = AppState.addEventListener("change", (state) => {
-      if (state === "background") background = true;
-      if (state === "active" && background) {
-        background = false;
-        if (!mode) setOpening(true);
-      }
-    });
-    return () => listener.remove();
-  }, [mode]);
+    markIntroShown(web);
+  }, []);
   const [failed, setFailed] = useState(false);
   const fail = React.useCallback(() => {
     setReady(false);

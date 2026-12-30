@@ -51,3 +51,36 @@ test("Android accepts origin-only and full V6 WebView messages and rejects unrel
     assert.equal(acceptsShell(url), false);
   }
 });
+
+test("Android intro stays dismissed until a new JS runtime starts", async () => {
+  const launch = await import("../../mobile/launch.js?running");
+  assert.equal(launch.shouldShowIntro(false), true);
+  launch.markIntroShown(false);
+  for (let i = 0; i < 3; i++) assert.equal(launch.shouldShowIntro(false), false);
+  const fresh = await import("../../mobile/launch.js?restarted");
+  assert.equal(fresh.shouldShowIntro(false), true);
+  const shell = readFileSync("mobile/Website.js", "utf8");
+  assert.doesNotMatch(shell, /setOpening\(true\)/);
+  assert.match(shell, /useState\(web \|\| !opening\)/);
+});
+
+test("Expo preview remembers the intro across reloads within a tab", async t => {
+  const storage = new Map();
+  const sessionStorage = {
+    getItem: key => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+  };
+  const previous = globalThis.window;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  });
+  globalThis.window = { sessionStorage };
+  const first = await import("../../mobile/launch.js?preview");
+  assert.equal(first.shouldShowIntro(true), true);
+  first.markIntroShown(true);
+  const reload = await import("../../mobile/launch.js?reload");
+  assert.equal(reload.shouldShowIntro(true), false);
+  storage.clear();
+  assert.equal(reload.shouldShowIntro(true), true);
+});

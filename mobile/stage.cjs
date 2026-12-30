@@ -9,6 +9,7 @@ for (const file of [
   "Website.js",
   "Intro.js",
   "origin.js",
+  "launch.js",
   "device.js",
   "device.web.js",
   "records.js",

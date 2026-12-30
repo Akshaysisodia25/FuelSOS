@@ -49,3 +49,7 @@ Logo-only startup. No splash buttons or interim emergency message. Emergency gui
 ### 0.2.8 · Build 11
 
 The V6 shell is the only app UI. Android WebView sends the V6 origin with or without the trailing slash. Both are accepted. The previous 15-second fallback was removed. A main document failure or stopped renderer now offers Retry FuelSOS, which reopens the packaged V6 screen. The prior native interface is preserved in the android-v0.2.7 tag.
+
+### 0.2.9 · Build 12
+
+The logo plays once per Android JS runtime. This supersedes the foreground replay in build 9. After opening a booking, switch apps, return, lock and unlock, then open and close device tools. The intro should stay dismissed. A full process restart should show it again. Expo web preview uses session storage to skip replays on same-tab reloads.
