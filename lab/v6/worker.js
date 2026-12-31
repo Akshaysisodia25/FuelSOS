@@ -1,5 +1,5 @@
 // Cache only the public V6 shell. Never cache API responses or map tiles.
-const cacheName = "fuelsos-v6-1";
+const cacheName = "fuelsos-v6-logo-2";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {

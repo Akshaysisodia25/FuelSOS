@@ -24,7 +24,7 @@ export function Brand({ animated = false }) {
   return (
     <svg viewBox="0 0 600 150" className="fuelSignature" aria-hidden="true" fill="#ff630b">
       <Group {...(animated ? {
-        initial: { x: 225, scale: 0.78, opacity: 0 },
+        initial: { x: 225, scale: 0.78, opacity: 0.75 },
         animate: { x: 0, scale: 1, opacity: 1 },
         transition: { duration: 0.38, ease, x: { delay: 0.34, duration: 0.6, ease } },
       } : {})}>
@@ -43,7 +43,7 @@ export function Brand({ animated = false }) {
   );
 }
 
-export function Intro({ show }) {
+export function Intro() {
   const [visible, setVisible] = useState(shouldOpen);
   const modal = useRef(null);
   useEffect(() => {
@@ -70,10 +70,6 @@ export function Intro({ show }) {
         onCancel={close} initial={{opacity:1}} animate={{opacity:0}}
         transition={{delay:1.4, duration:0.35, ease:"easeInOut"}} onAnimationComplete={close}>
         <Brand animated />
-        <div>
-          <button type="button" onClick={() => {close(); show("emergency");}}>Emergency help</button>
-          <button type="button" onClick={close}>Skip intro ›</button>
-        </div>
       </m.dialog>
     </LazyMotion>
   );

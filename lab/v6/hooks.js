@@ -8,7 +8,7 @@ export function hooks(builder) {
   builder.onLoad({ filter: /v4\/Experience\.jsx$/ }, ({ path }) => {
     let src = readFileSync(path, "utf8");
     src = change(src, '<i>\n            <Zap />\n          </i>\n          Fuel<span>SOS</span>', '<Brand/>');
-    src = change(src, '<div className="worldbar">', '<Intro show={show}/><div className="worldbar">');
+    src = change(src, '<div className="worldbar">', '<Intro/><div className="worldbar">');
     src = change(
       src,
       '<div className="vAccount">',

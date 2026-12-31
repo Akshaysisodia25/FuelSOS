@@ -1,3 +1,4 @@
+import { launchHTML } from "./v6/launch.js";
 // Build an isolated temporary simulation. Never deploy the workspace itself.
 import { build } from "esbuild";
 import {
@@ -29,7 +30,7 @@ export async function stage(files, version = "v4") {
       "node_modules/leaflet/" + f,
       join(out, f === "LICENSE" ? "leaflet-license.txt" : "leaflet.js"),
     );
-  const html = readFileSync("public/index.html", "utf8")
+  const html = launchHTML(readFileSync("public/index.html", "utf8"), version)
     .replaceAll("/main.", "/" + version + ".")
     .replace("</head>", version === "v6"
       ? '<link rel="icon" type="image/png" sizes="64x64" href="/v6-mark.png"></head>'

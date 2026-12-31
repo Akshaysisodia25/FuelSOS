@@ -99,3 +99,18 @@ Removed the legacy UI from build 11, accepted both WebView origin forms and adde
 ## 30 December 2026 · Android 0.2.9
 
 Removed the foreground listener that reopened the intro. A remount in the same runtime now mounts V6 immediately. Expo preview also remembers startup per tab. Mobile lint, Android and web exports and all 35 tests passed. Verified preview refresh and Book assistance, plus live V6 refresh and My bookings without intro replay. Physical Android resume checks remain pending.
+### 2026-12-30 · V6 website opening animation
+
+Added the supplied five-second MP4 to V6 only. Skip intro, emergency help, automatic dismissal, reduced motion and media failure handling keep booking accessible. Browser-checked playback, emergency access and dismissal.
+
+### 2026-12-30 · V6 favicon
+
+The new 64 px V6 favicon comes from the lightning mark traced from the supplied video. Previous versions retain their icons. All UI versions compiled and 30 tests passed.
+
+### 2026-12-30 · V6 vector branding
+
+Use shared vector paths and Framer Motion for the V6 signature and session intro. Preserve the original clip outside the public bundle. Verified browser layouts, reduced motion and same-tab reload locally.
+
+### 2026-12-30 · V6 logo-only web startup
+
+The 1.75-second intro opens once per tab session with no buttons or interim loading copy. Emergency guidance stays in the mobile header and desktop service panel. Verified the mobile opening and emergency dialog at 390 px. All 30 tests passed.
