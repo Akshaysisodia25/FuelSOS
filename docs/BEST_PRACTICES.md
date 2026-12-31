@@ -3,7 +3,7 @@
 ## Local workflow
 
 1. Read [progress](PROGRESS.md) and identify the [requirement](REQUIREMENTS.md) under test. Capture a failing example before fixing a defect.
-2. Run `git status -sb` and `git log -1 --oneline`. Keep experimental presentation under `lab/v4/`. A change to the parent app could affect every version.
+2. Check git status and the current revision. Keep version-specific presentation under lab/v4, lab/v5 or lab/v6. Changes to shared components can affect several versions.
 3. Use the existing ES modules and React components. Keep money in integer rupees in this implementation, times in epoch milliseconds and appointment input in India time. Route matching through [matching.js](../matching.js) and validate on the server. Document a unit migration before changing it.
 4. Run `npm test`, `npm run build` and `git diff --check`. Run `node lab/preview.js --check` for versioned bundles. Log the Node version, scope, failures and missing browser checks.
 5. Stage specific paths. Inspect `git diff --cached`, run `git diff --cached --check` and verify the commit with `git show --stat HEAD`. Preserve existing branches and private configuration.

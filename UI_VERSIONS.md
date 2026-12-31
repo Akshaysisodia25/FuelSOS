@@ -1,29 +1,25 @@
 # FuelSOS local versions
 
-The original folder had no commits in its active Git repository. FuelSOS-Lab uses the supplied FuelSOS.bundle history. The parent remains the stable application. Run the following from a clean Lab checkout with the parent dependencies installed.
-
-```sh
-cd /Users/akshaysisodia/Developer/FuelSOS/FuelSOS-Lab
-git switch experiment/immersive-v4
-npm run lab
-```
-
-Open http://127.0.0.1:4174/ for stable V3. The local UI menu switches interfaces on the same simulated backend and local database. The historical Google integration requires its original external configuration. Restart the preview after edits.
+On main, use a full history clone, npm ci and npm run v6. Open http://127.0.0.1:4174/ for V6. The preview menu uses this repository’s backend. Query strings select a UI, not a different database. Earlier branches can still require the old parent workspace. To run the historical interfaces without that dependency use the menu on main.
 
 | Preview query | UI | Branch | Revision |
 |---|---|---|---|
+| ?ui=v6 | Latest web snapshot before consolidation | experiment/connected-v6 | 633cd0f |
+| ?ui=v5 | City and fleet | experiment/realistic-v5 | 4c3253e |
+| ?ui=v4 | Immersive | experiment/immersive-v4 | cdb792f |
+| Android | Expo 0.2.9 | mobile/android-expo | 58b7adc |
 | ?ui=v1 | Cinematic | archive/cinematic-v1 | 3e5cd04 |
 | ?ui=v2 | Marketplace | archive/marketplace-v2 | 5a4f05c |
 | ?ui=early | Illustrated | archive/interactive-v3 | 7468ede |
 | ?ui=google | Google integration | archive/google-v3 | e7f11f4 |
-| ?ui=v3 | OpenStreetMap default | main | 7d05482 |
+| ?ui=v3 | OpenStreetMap | backup/main-before-v6-20261231 | 7d05482 |
 | ?ui=v3 | Same UI plus original source images | backup/stable-v3 | 456b3bf |
 | ?ui=v4 | Immersive before icon cleanup | experiment/immersive-v4 ancestor | 63b9e48 |
 | ?ui=v4 | Immersive with transparent icons | experiment/immersive-v4 | a892a4b |
 
 ## Restore without overwriting
 
-From FuelSOS-Lab run the desired line once to restore a separate checkout. To preview V4 before cleanup, stop the Lab server and run npm run lab from ../preview-before-icons. To return to stable in the current preview, open /.
+From FuelSOS-Lab run the desired line once to restore a separate checkout. To preview V4 before cleanup, stop the Lab server and run npm run lab from ../preview-before-icons. To return to V6 in the current preview, open /.
 
 ```sh
 git worktree add --detach ../preview-cinematic 3e5cd04
@@ -36,12 +32,16 @@ git worktree add --detach ../preview-before-icons 63b9e48
 git worktree add --detach ../preview-transparent a892a4b
 ```
 
-For a complete local recovery including private configuration, use a secure temporary folder. Keep the archive and its contents private and outside Git.
+~~~sh
+git worktree add --detach ../preview-v4 cdb792f
+git worktree add --detach ../preview-v5 4c3253e
+git worktree add --detach ../preview-v6 633cd0f
+git worktree add --detach ../preview-android android-v0.2.9
+~~~
 
-```sh
-cd /Users/akshaysisodia/Developer/FuelSOS/FuelSOS-Lab
-shasum -a 256 -c .private/SHA256 && restore=$(mktemp -d) && tar -xf .private/original.tar -C "$restore" && echo "$restore"
-```
+## Historical branch notes
+
+The following commands and defaults describe the original development workspace. Local-only backup names may be replaced by the revision IDs shown. The consolidated workflow above supersedes these launch instructions.
 
 ## Artwork
 

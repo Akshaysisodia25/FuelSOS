@@ -24,7 +24,7 @@ These are release checks for the Yamunanagar simulation. The [progress log](PROG
 
 ## Acceptance walkthrough
 
-Use synthetic users and a separate test database. For the staffed path use [the four-role setup](../README.md#run-all-four-roles).
+Use synthetic users and a separate test database. For the staffed path use [the four-role setup](../FEATURES.md#four-role-walkthrough).
 
 1. A signed-in motorist adds a car and chooses standard towing in Model Town. The garage now contains one vehicle. There is no booking yet.
 2. Confirm pickup and search. The server validates ownership and returns offers. Select a verified workshop. Review all charges before confirming.

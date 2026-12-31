@@ -1,3 +1,5 @@
+> Historical design and progress notes. See [current feature status](../FEATURES.md) for what shipped.
+
 # Technology choices and evidence
 
 ## Responsibility map

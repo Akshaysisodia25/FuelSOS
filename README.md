@@ -1,73 +1,96 @@
-# FuelSOS
+# FuelSOS · V6
 
-A local simulation of roadside assistance in Yamunanagar. Service offers, vehicle movement, prices, dispatches, codes and payment records are simulated. Users may supply actual coordinates, so use sample locations. No external dispatch, SMS, fuel sale or payment gateway is connected.
+[Try the web demo](https://fuelsos-v6-demo.vercel.app/) · [Android 0.2.9 APK and release notes](https://github.com/Akshaysisodia25/FuelSOS/releases/tag/android-v0.2.9) · [Interview guide](INTERVIEW_PREPARATION.md)
+
+FuelSOS is an academic roadside assistance simulator for Yamunanagar, Haryana. Explore a miniature city or go straight to booking. **Every provider offer, fuel delivery, dispatch, payment, refund and moving rescue vehicle is simulated.** No one is sent. Use fictional details and a unique test password. For immediate danger in India contact 112 directly.
+
+![Live V6 homepage showing the service picker and miniature city](docs/v6-home.jpg)
 
 ## The problem
 
-A motorist in Yamunanagar ran out of fuel and used another bike to fetch it. That is the project owner's account of one incident. We do not know how often it happens or whether another vehicle is usually available. When motorists arrange help through separate calls, they may have to repeat a pickup location and still lack a confirmed price or a named helper. That second observation is a hypothesis to test.
+A stranded driver may know the symptom but have no workshop contact, price estimate or way to follow progress. A list of phone numbers leaves the driver to check location, compatibility and cost on their own.
 
-FuelSOS lets a motorist rehearse finding help, checking the total and following one request to handover. In a first study, ask five motorists to recount their last breakdown, then try a simulated booking. Record how many can identify the provider, total and current status without help. The proposed threshold is four of five.
+FuelSOS tests three ideas. Help a driver describe the fault, make quotes comparable before confirmation and let each participant see the relevant next step. The local version supports four roles. The hosted demo trades persistence for easy access. No market validation or operating fleet is claimed.
 
 ## Start here
 
-This checkout holds the experimental V4 interface. The default preview remains stable V3. With the existing parent FuelSOS workspace and its built server assets in place, run `npm run lab` here and open [V4](http://127.0.0.1:4174/?ui=v4). Restart the lab after changes. It serves the parent backend and database. A separate local run with `npm run dev` uses this checkout's own database. See [UI versions and recovery](UI_VERSIONS.md).
-
-| Question | Read |
+| Read | What to look for |
 | --- | --- |
-| What should a motorist or operator be able to do? | [Acceptance criteria](docs/REQUIREMENTS.md) |
-| Where does the booking go? | [Request flow and data model](docs/ARCHITECTURE.md) |
-| Why these tools? | [Evidence and trade-offs](docs/TECH_STACK.md) |
-| How do I implement and test a change? | [Engineering practices](docs/BEST_PRACTICES.md) |
-| What belongs in the first release? | [Scope and demo](docs/ROADMAP.md) |
-| Which decisions are settled? | [Decision log](docs/DECISIONS.md) |
-| What passed and what is still open? | [Current progress](docs/PROGRESS.md) |
-| How can an assistant resume safely? | [Project brief](AI_CONTEXT.md) and [working rules](AGENTS.md) |
+| [Features](FEATURES.md) | What actually works and which data is simulated |
+| [Architecture](ARCHITECTURE.md) | UI composition, server boundaries and a request trace |
+| [API reference](API_DOCUMENTATION.md) | JSON commands, access, examples and errors |
+| [Database](DATABASE.md) | Six SQLite tables, indexes and transaction rules |
+| [Progress](PROGRESS.md) · [Versions](UI_VERSIONS.md) | Milestones, preserved branches and rollback |
+| [Interview preparation](INTERVIEW_PREPARATION.md) | Pitches, questions, trade-offs and code walkthroughs |
+| [Checks and security](docs/VERIFICATION.md) · [Android](mobile/README.md) | Reproduction steps and test limits |
+| [Requirements](docs/REQUIREMENTS.md) · [Decisions](docs/DECISIONS.md) · [Roadmap](docs/ROADMAP.md) | Earlier design goals and rationale |
 
-[Original plan](PROJECT_PLAN.md) and [earlier progress](PROGRESS.md) preserve history. The plan's PostGIS schema and event stream are future designs. The current implementation uses local SQLite and polling.
+## Try two different workflows
 
-## Run on macOS
+1. **No account needed.** Open SOS Copilot → Rescue. Choose Flat tyre, Model Town, Car, Local road and no required part. North Garage has a sample ₹159 quote. Approve the simulation, watch the 30-second trip and confirm completion. Try a family invitation in another tab with fictional data. An invitation grants access to the case.
+2. **Account workflow.** Register a test customer, add a vehicle, choose a pickup and request quotes. Confirm the total. When no registered business qualifies, a demo provider advances on refresh. Open My bookings, wait about a minute for arrival, use the displayed simulation code, then review and download the text invoice. For role testing see [the four-role walkthrough](FEATURES.md#four-role-walkthrough).
 
-Use Node 24+ with npm. Dependencies are already installed in the current workspace. On a fresh checkout run npm install.
+### City views
 
-- npm run dev builds the application, serves http://127.0.0.1:4173 and rebuilds after changes in src or public. Refresh after changes and restart for backend edits.
-- npm test runs isolated SQLite, pricing, HTTP and React markup tests.
-- npm run build creates dist. npm start serves the existing build.
-- Open dist/preview.html directly for the service catalogue and local estimates. Accounts and shared jobs require the HTTP server.
+These are the actual day and night fallback renders used by the city. They show the fictional scene without UI controls. The [interactive version](https://fuelsos-v6-demo.vercel.app/) adds vehicle motion, service markers and the account interface.
 
-## Try the simulation
+| Day | Night |
+| --- | --- |
+| ![Miniature road junction and buildings in daylight](lab/v5/district.webp) | ![Same district with night lighting](lab/v5/night.webp) |
 
-Choose a service and register a Motorist account with fictional details and a unique password of 12–128 characters. Select service, timing and quantity, then add or select a vehicle, confirm pickup and compare offers. Review the price and confirm the simulated payment. Select View booking to open tracking. When no matching business is available the server supplies three clearly marked Demo businesses. Select one to simulate payment. Keep the Bookings tab open and check Service history. The moving icon follows an illustrative route based on simulated departure time, with status and ETA refreshed during polling. The simulated driver travels for one minute from the requested start time. Enter the displayed OTP to simulate handover, save the text invoice and leave a review. A separate request can be cancelled to test an immediate simulated refund.
+## Run locally
 
-## Run all four roles
+Use Git with **full history** for the UI switcher, npm and recent Node.js with built-in SQLite. The clean checkout was tested on Node 26.13.1. Hosted staging targets Node 24. Start from the repository root.
 
-Use separate browser profiles for simultaneous roles. Register a dedicated motorist account without vehicles or orders. From the directory containing the active database run node promote.js followed by that account's email as a single argument. Sign back in for admin access. Anyone with write access to the local database is trusted.
+~~~sh
+git clone https://github.com/Akshaysisodia25/FuelSOS.git
+cd FuelSOS
+npm ci
+npm run v6
+~~~
 
-Register a provider, enter a name, choose one service and enable availability. Verify the provider in admin. Register a partner, select the verified business and enable availability. Verify the partner. A motorist can now select that business. Accept the order, assign a partner when due, start the simulated route and mark arrival. Only the customer sees the completion code for the partner to enter. Five incorrect guesses or ten minutes lock the code. Cancel and rebook if locked. The admin can monitor activity, suspend users and resolve customer disputes.
+Open [local V6](http://127.0.0.1:4174/). Use the version menu or [V3](http://127.0.0.1:4174/?ui=v3). Restart after edits. The server binds to loopback and creates ignored fuel.sqlite on first database use. No sibling project or cloud accounts are required.
 
-## Local operations
+| Command | Purpose |
+| --- | --- |
+| npm test | Run Node tests, including archived builds and temporary database checks |
+| npm run build:v6 | Generate a separate Vercel directory under .private with assets and an API handler. Does not publish |
+| npm run build | Build the earlier shared marketplace into dist and create its offline preview |
+| npm run lab | Launch the switcher after building dist |
+| npm run dev | Watch the earlier shared UI on port 4173 |
+| npm start | Serve an existing dist on port 4173 |
 
-Keep fuel.sqlite private. Stop the server before copying the database for backup or restoring it alongside the matching source revision. The local HTTP app enforces loopback origins. A hosted rollout requires HTTPS session settings, explicit hosted origins, validated migrations and restore tests, persistent throttling and browser QA. No hosted release has been made.
+### Android
 
-The marketplace uses a compact pickup selector, service search, nine illustrated categories and linked map/list views. The public markers use simulated coordinates on OpenStreetMap with a schematic fallback. Select a provider to see a sample estimate. The authenticated comparison uses the current server response. The roadside scene, nine service illustrations and three simulated provider images were generated for FuelSOS with ImageGen and compressed as WebP. Lucide React provides the icons (ISC and MIT). The standalone preview embeds the images and scripts.
+Run these commands after root npm ci. Expo bundles the same V6 interface into a WebView and adds native device features. The packaged app uses the hosted demo for server operations. The browser preview uses a limited local API.
 
-See PROJECT_PLAN.md and PROGRESS.md for contracts and verification.
+~~~sh
+cd mobile
+npm ci
+npm run lint
+node checks.mjs
+npm run bundle
+npm run preview
+~~~
 
-## Google sign-in for local development
+Open [Expo web preview](http://127.0.0.1:4207/). Use npm start inside mobile for Metro. The signed release corresponds to tag android-v0.2.9. Current main includes later integration and dependency changes. No signing keys are in Git.
 
-Run npm run build and FUELSOS_PORT=4174 npm start. Open http://127.0.0.1:4174. The standalone file preview cannot authenticate.
+### Configuration
 
-In Google Auth Platform configure a web client with the exact JavaScript origin http://127.0.0.1:4174 and add http://localhost:4174 if used. Configure branding and test users as needed.
+No mandatory environment variables. Optionally copy [.env.example](.env.example) to .env for GOOGLE_CLIENT_ID, a Google web client ID with the exact local browser origin authorized. No client secret is used. Set FUELSOS_PORT in the shell for web or PORT for Expo preview. TEST_LOCAL_AUTH=1 enables checks.mjs against a running preview on 4207. Local Copilot can use Ollama with llama3.2:3b on loopback and Tesseract on PATH. Both are optional. Hosted diagnosis uses keywords. Leaflet needs no Google Maps key. Public OpenStreetMap tiles require connectivity and reveal the viewed area to the tile host. Respect the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 
-Set GOOGLE_CLIENT_ID in the ignored local .env and reload. This public browser ID is the only value returned by GET /api/google/config. Never add an OAuth secret. POST /api/google/nonce creates a short-lived browser challenge. POST /api/google accepts credential, role and link. Google Identity Services returns an ID token for sign-in only. The server verifies the Google signature, issuer, audience, expiration, verified email and single-use nonce. Existing password users must sign in first and link the matching account. Google subject identifies returning users. Challenges live in one server process.
+## Technology and source map
 
-## Maps and location
+| Area | Implementation |
+| --- | --- |
+| Web | JavaScript ES modules, React 19, React DOM, CSS, Lucide React, Framer Motion and SVG. src/ holds shared forms, accounts, maps and catalogue |
+| City | Three.js, local GLBs, WebP and custom lighting. lab/v4/ supplies the entry and experience, lab/v5/ supplies the city and fleet, lab/v6/ adds branding, Copilot and protected cases |
+| Maps | Leaflet, OpenStreetMap tiles and browser geolocation. Coordinates and a fictional town have separate views |
+| Server | Node HTTP, node:sqlite, node:crypto, jose. app.js routes, api.js manages identity and transactions, operations.js, jobs.js, admin.js and matching.js run the workflows |
+| Hosting | esbuild, lab/preview.js, lab/vercel.js and lab/v6/hosted.js. One temporary SQLite database and case store per warm function instance |
+| Android | mobile/ contains Expo SDK 58, React Native 0.88, WebView, SVG, Animated, Safe Area, system UI, location, notifications, SecureStore and local authentication |
+| Checks | Node test runner and strict assertions, Expo ESLint, dependency checks and release verification. public/ and generated_images/ contain assets. docs/ holds design and verification notes |
 
-Leaflet 1.9.4 (BSD-2-Clause, license copied to dist/leaflet-license.txt) loads locally on demand. Street imagery is © OpenStreetMap contributors, https://www.openstreetmap.org/copyright. Public raster tiles are for light interactive use under https://operations.osmfoundation.org/policies/tiles/. Do not prefetch or bulk download. Move to hosted or self-managed tiles for production and update app.js CSP. No Maps key or billing is needed.
+## Limits and next steps
 
-GPS requires permission. Use the pin, one of five local areas, or decimal coordinates within 18 km of Model Town. Search is local, without street-address geocoding. Tile requests reveal the viewed area to the tile host. Confirmed coordinates are retained in simulated booking details. Use sample locations for demos. Tracking connects the origin and pickup with a straight line and uses simulated updates. No road routing, real dispatch or payments. The offline preview uses schematic maps.
-
-### Local V6 preview
-
-Run `FUELSOS_PORT=4196 npm run lab` and open http://127.0.0.1:4196/?ui=v6. Choose SOS Copilot → Diagnose → Tik tik, start nahi ho rahi → Check symptoms. Compare providers and try a protected simulation. My garage also opens the vehicle passport.
-
-Optional local tools are Ollama with llama3.2:3b for symptom classification and Tesseract with English data for dashboard text. Manual input and rule-based suggestions remain available. Speech recognition depends on browser support and may use online services. Use fictional data only. Protected cases live in memory for up to an hour. Test family invitations in another tab on this machine. Passport records and queued drafts use browser storage. All service actions are simulations.
+Hosted accounts or cases can disappear between requests. Local SQLite persists across restarts, while Copilot cases do not. Prices and travel times are illustrative. Tracking uses interpolation and polling. A map point is not a road route. There is no real emergency response, payment rail or fuel operation. Priorities are durable hosted storage, cross-instance coordination, stronger abuse controls, physical Android tests, accessible field trials and validated routing. Any real service would require separate permissions, safety review and operational partners.

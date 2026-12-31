@@ -1,3 +1,5 @@
+> Historical design and progress notes. See [current feature status](../FEATURES.md) for what shipped.
+
 # Release boundary
 
 Release 1 is a local, end-to-end rehearsal for a stranded motorist and a verified assistance team. Priorities describe what blocks acceptance. Some lower-priority features are already available and remain supported. See [verified results](PROGRESS.md) separately.

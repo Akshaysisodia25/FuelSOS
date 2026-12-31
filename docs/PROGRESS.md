@@ -114,3 +114,7 @@ Use shared vector paths and Framer Motion for the V6 signature and session intro
 ### 2026-12-30 · V6 logo-only web startup
 
 The 1.75-second intro opens once per tab session with no buttons or interim loading copy. Emergency guidance stays in the mobile header and desktop service panel. Verified the mobile opening and emergency dialog at 390 px. All 30 tests passed.
+
+## 31 December 2026 · Main integration
+
+Joined web 633cd0f and Android 58b7adc at 3da7676, retaining the web intro and mobile packaging hook. Backup branch backup/main-before-v6-20261231 points to 7d05482. At b57275a the lab stopped depending on a sibling server, the switcher default became V6 and unknown HTTP commands began returning 404. Added reproducible installs and dependency overrides. See [verification](VERIFICATION.md) and the [interview guide](../INTERVIEW_PREPARATION.md). Existing hosted deployments and APK tags remain separate release snapshots.

@@ -1,36 +1,28 @@
-# Implementation record
+# FuelSOS progress
 
-1. Inspected empty main branch. Defined simulation scope, product requirements, data model, contracts, security, visual strategy and gates before implementation.
-   Foundation built with React, esbuild and Node. Handler tests pass in-process. Local TCP listen denied by sandbox. Dependencies extracted from npm cache because registry DNS is blocked.
+## Milestones
 
-2. Implemented seven public scenes, motion controls, procedural Three.js map and vehicles, nine-service catalogue, local simulated estimates and provider profile. Build and three automated tests passed including static React rendering. Visual, keyboard, WebGL and mobile runtime verification pending because browser policy rejected file navigation and sandbox denied HTTP listening. Hero uses generated artwork. Live meshes are stylized. No production authentication or operational bookings yet.
+| Date | Revision or branch | Outcome |
+| --- | --- | --- |
+| 23 Dec 2026 | 4011ce9 → 3e5cd04 | V1 established the simulation boundary, cinematic scene, four roles, SQLite sessions, ranking, OTP, invoices and audit |
+| 23 Dec | 5a4f05c | V2 made the service marketplace and booking sheets primary |
+| 23–24 Dec | 7468ede → e7f11f4 → 7d05482 | V3 added illustrated discovery, Google identity integration and then Leaflet with OpenStreetMap |
+| 24–26 Dec | 63b9e48 → 22e7293 | V4 isolated the immersive town, repaired service alpha and modal images, bundled local provider artwork and separated hosted staging |
+| 28 Dec | 12c4598, 1c2f3ff, cdb792f | Competing assignment, rollback, restore and retained-key retry tests. Requirements and design notes recorded |
+| 28 Dec | 7535421 → 4c3253e | V5 added a detailed district, fleet, lighting and a separate hosted target |
+| 28 Dec | 8a176e0, 6ab2d47 | V6 layered SOS Copilot and a temporary hosted API onto the city |
+| 28 Dec | e759bfc, a9320cd | Android Expo client, location, alerts, protected device history and city integration |
+| 30 Dec | 633cd0f, 58b7adc | Web logo-only vector intro and Android 0.2.9. The APK uses the bundled V6 WebView, handles origin-only messages and skips foreground replay |
+| 31 Dec | 3da7676, b57275a | Combined web and mobile history, removed sibling server dependency, set switcher default to V6, restricted HTTP actions, locked dependencies and added regression tests |
 
-Git metadata was read-only. Milestone commits are preserved in FuelSOS.bundle. Phases 3–10 remain planned.
+## Problems that shaped the design
 
-## Subsequent implementation
+- Two requests could race to assign one partner. Transactional checks, a partial unique index and a competing-write test protect the invariant even if both screens showed availability.
+- A lost HTTP reply can make the customer retry a booking. A stable owner/request pair prevents duplicate rows. Closing the modal can lose the key, so durable reconciliation is still needed.
+- A WebView can report an origin without its trailing slash. Restrict accepted origins while handling both representations. The retry screen keeps the V6 shell. Keep splash lifetime separate from foreground events.
+- A working developer folder hid an import of its parent app. A new full clone in a temporary directory revealed why installation and a real server start belong in the checks.
+- Local SQLite and a warm serverless function have different lifetimes. A successful local restart test cannot establish hosted durability.
 
-- Optimized 168 building draws into one instanced mesh and adjusted the mobile camera. The hero is a generated still with environmental motion. Three.js vehicles are stylized.
-- Added customer registration and login, salted scrypt, session cookies, garage, staff profiles, pricing, approval and availability. The screens share an account dialog.
-- Implemented ranked matching, simulated booking, assignment, tracking, OTP, cancellation, refunds, invoice download and reviews. Demo providers support a single-account rehearsal. Account-backed businesses assign partners manually.
-- Added admin verification, suspension, coverage, simulated payment summaries, dispute resolution and recent audit history.
-- Ten tests pass in Node including isolated SQLite workflows, HTTP request adapter checks and static React rendering. The production build passes. The registry was unavailable, so pinned packages were extracted from the local cache. A clean online installation remains unverified.
-- Local server startup failed with EPERM on 127.0.0.1:4173 for both start and dev. Browser inspection of desktop, mobile, keyboard behavior, frame rates and live requests is pending. The full-stack UI and hosted deployment are unverified. No deployment was attempted.
-- Remaining differences include stylized models, simulated preset locations, manual staff dispatch, immediate refunds and polling. Full route navigation, road data, live GPS, production hardening and cross-browser testing are outstanding.
+## Current status
 
-## Marketplace redesign
-
-Replaced cinematic sections with pickup, service search, a nine-service catalogue, sample offers, price breakdown and emergency guidance. Reused the server ranking function for the sample cards. Authenticated quotes remain authoritative. Removed Three.js, the old scenes and highway image. Added a responsive bottom bar and booking sheets.
-
-The existing local server was reachable on 127.0.0.1:4173. Inspected at desktop widths 1280 and 1366, tablet 768 and phone widths 320 and 390. Checked pickup repricing, a sample invoice breakdown, keyboard search, sign-in handoff and emergency dialog. No warnings or errors appeared in the final browser check. All ten Node tests and production build passed. Authenticated workflows were tested through the API with temporary databases. A signed-in browser checkout was not performed.
-
-## V3 interactive marketplace
-
-Added custom automotive artwork, service interactions, linked provider-map and list controls, six-step checkout, price review, confirmation and tracking. No API, database schema or server business logic changes. Inspected desktop, tablet and mobile in the local browser. Adjusted mobile headline wrapping, map label clearance and tablet price alignment. The existing local server accepted a temporary test registration and vehicle but returned an empty result at two pickups. Signed out and removed the isolated test records. Verified all six checkout screens and tracking separately with isolated SQLite response fixtures generated from the current implementation. Rebuilt to remove the test page. Eleven tests and the production build passed.
-
-## Location and Google identity
-- Added optional Google Maps selection and geocoding, GPS and manual points, Maps links and precise simulated pickup pricing.
-- Added Google Identity Services with server verification and explicit account linking. No Google credentials in this workspace. Live Google testing is pending console sign-in and setup.
-- Local build and 14 tests passed. Browser check on port 4174 confirmed a sample coordinate updated the Maps URL and nearest quote from ₹203 to ₹208. Password sign-in stays available without Google.
-
-## OpenStreetMap migration
-Replaced Google Maps with lazy-loaded Leaflet and attributed OSM tiles for pickup, provider discovery and simulated tracking. Google OAuth remains configured locally. Verified in browser that tapping and dragging change coordinates, quote and linked provider cards, and that an isolated trip displays its route, moving vehicle, ETA and arrival. The temporary browser fixture is excluded from the rebuilt distribution. GPS permission and Google account login were not exercised.
+Local V6, the temporary hosted demo and Android 0.2.9 are available for academic demonstration. See [verification](docs/VERIFICATION.md) for evidence and remaining gaps, [history](docs/PROGRESS.md) for implementation notes and [the original progress log](docs/EARLY_PROGRESS.md) for earlier status. Next work is reliable recovery, shared persistence, hardware checks and capacity measurement. No real commercial service operates here.

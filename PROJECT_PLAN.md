@@ -1,3 +1,5 @@
+> Historical design and progress notes. See [current feature status](FEATURES.md) for what shipped.
+
 # FuelSOS | Product requirements and architecture
 
 ## Scope and acceptance

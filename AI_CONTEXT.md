@@ -2,9 +2,9 @@
 
 A motorist in Yamunanagar should be able to rehearse one roadside request, see who owns it and confirm completion. Customers, providers, assistance partners and admins share a simulation. Never initiate actual dispatch, fuel transport or payment.
 
-Read [setup](README.md), [current evidence](docs/PROGRESS.md), [F01–F15](docs/REQUIREMENTS.md) and [working rules](AGENTS.md). The [decision log](docs/DECISIONS.md) distinguishes the local SQLite implementation from a proposed durable deployment.
+Read [setup](README.md), [current evidence](docs/PROGRESS.md), [F01–F20](docs/REQUIREMENTS.md) and [working rules](AGENTS.md). The [decision log](docs/DECISIONS.md) distinguishes the local SQLite implementation from a proposed durable deployment.
 
-- Current branch is `experiment/immersive-v4` in FuelSOS-Lab. Stable V3 remains the default. The lab serves historic UI snapshots against the parent backend. Keep older branches, images and the parent database intact.
+- Consolidated main contains V6 and Android 0.2.9 source. Run npm run v6 from a full clone. The version switcher uses this checkout’s backend. Keep older branches and databases intact.
 - React and esbuild own views. Three.js is optional. Leaflet displays geography. Node HTTP checks commands. SQLite stores local records. See [the trace](docs/ARCHITECTURE.md) before changing booking or ownership.
 - Next task is to check ambiguous booking replies under F06. Distinguish a retry in the same modal from a new search. Browser recovery after a lost reply and refresh, user demand, throughput and hosted persistence remain unverified. Do not infer deployment from the existence of a Vercel build script.
 

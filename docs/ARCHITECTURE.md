@@ -1,6 +1,6 @@
 # How a booking moves through FuelSOS
 
-The local application runs as a modular monolith. The [version switcher](../UI_VERSIONS.md) selects a frontend. In the lab, requests go to the parent workspace's server modules and SQLite file. Tests run against this checkout's modules and disposable databases. Do not assume an edited Lab server module is serving port 4174.
+This is the earlier booking design note. See [current architecture](../ARCHITECTURE.md) for V6 and Android. The local version switcher now uses the server and database in this checkout.
 
 ## F06 round trip
 

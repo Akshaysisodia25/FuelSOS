@@ -4,13 +4,12 @@ Uses React Native and Expo SDK 58. This is a simulation for Yamunanagar, Haryana
 
 ## Android walkthrough
 
-1. Install the preview APK for version code 3. The app ID is in.fuelsos.demo. Use a phone with a screen lock and an up-to-date Android System WebView.
-2. Open Account to register a temporary V6 test email with a unique 12–128 character demo password. The Vercel function uses in-memory sessions and accounts that can disappear between requests. Access uses V6 session cookies. A booking does not require login.
-3. Enable Booking alerts in Account. Allow notifications when prompted. These are scheduled on the phone, not remote push. Android can delay reminders. Demo arrival alerts indicate the expected time only.
-4. Tap the pickup row and choose Use current location. The app requests foreground permission only, converts one fix to the nearest of five demo areas and discards the coordinates. Outside 10 km or with poor accuracy, choose an area manually.
-5. Drag the 3D city, use the night and zoom controls or select a pin. The city is fictional. The original browser renderer runs inside a bundled WebView with the original six GLBs, lighting and geometry. On render failure a still district image and the service list remain available.
-6. Choose Flat tyre, Model Town, Car and Local road. North Garage offers a simulated ₹159 quote. Approve, wait 30 seconds and complete the simulation. Check History after unlocking. The most recent nine records are device-wide across test accounts, encrypted with SecureStore and gated by Android device authentication. History has no exact GPS, password or booking token. The app records the last observed status. Closing the app does not resume an active session.
-7. Fuel quotes include one litre of simulated petrol. Scheduling stays in the website. All availability, travel, pricing and trust values are illustrative.
+1. Install the [0.2.9 preview](https://github.com/Akshaysisodia25/FuelSOS/releases/tag/android-v0.2.9), version code 12, package in.fuelsos.demo. Use a phone with a screen lock and current Android System WebView.
+2. Choose Book assistance for account bookings. Use a fictional email and a unique test password. Sessions on the hosted demo can disappear. For an account-free case choose SOS Copilot and Rescue.
+3. Open Sign in or My bookings for device tools. Android alerts use scheduled local reminders. Device history requires unlock and keeps up to nine summaries, shared across test accounts on that installation.
+4. Use a sample pickup. GPS is optional. The current WebView passes requested coordinates to the shared pickup form. A confirmed location may be stored with an account booking. The nearest-area helper tested in records.js is separate from this path.
+5. Compare a flat tyre quote in Rescue, approve it and wait for simulated arrival. The protected case uses a 30-second trip. The standard workflow supports additional fuel quantities and scheduling.
+6. The V6 shell replaces the earlier native home. A renderer failure offers a retry. The splash is limited to the JS runtime. Returning to the foreground should keep the current interface.
 
 ## Development
 
@@ -21,6 +20,10 @@ For a signed test build run `node stage.cjs` after bundling. Use only the printe
 ### Launcher assets
 
 The source outline in ../lab/v6/mark.svg comes from the supplied FuelSOS intro. The 1024 px PNGs under branding include a white legacy tile, a transparent adaptive foreground and a monochrome mask for themed icons. Keep branding in the standalone build allowlist. Launcher changes require installing a new APK.
+
+## Historical release notes
+
+Earlier behavior is recorded for comparison. Use the walkthrough above for the current app.
 
 ### 0.2.3 development preview
 
