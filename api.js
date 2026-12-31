@@ -195,6 +195,11 @@ export function createAPI(file = "fuel.sqlite") {
 }
 let api;
 const attempts = new Map();
+const commands = new Set([
+  "register", "login", "logout", "google/nonce", "google", "state",
+  "vehicle", "remove", "profile", "search", "book", "transition",
+  "review", "dispute", "manage", "resolve",
+]);
 export async function serve(req, res, action, database) {
   const send = (status, value) =>
     res
@@ -219,6 +224,7 @@ export async function serve(req, res, action, database) {
       "Invalid origin",
       403,
     );
+    requireValid(commands.has(action), "Unknown action", 404);
     if (["login", "register", "google", "google/nonce"].includes(action)) {
       const key = req.socket.remoteAddress;
       const recent = (attempts.get(key) || []).filter(

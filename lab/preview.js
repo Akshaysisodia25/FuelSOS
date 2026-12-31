@@ -120,7 +120,7 @@ for (const [name, commit] of Object.entries(versions)) {
         : [],
       write: false,
       outdir: "dist",
-      nodePaths: [resolve("node_modules"), resolve("../node_modules")],
+      nodePaths: [resolve("node_modules")],
       minify: true,
       jsx: "automatic",
       external: ["/night.webp", "/road.webp", "/town.webp"],
@@ -173,9 +173,7 @@ if (process.argv.includes("--check")) {
   console.log("Compiled all UI versions");
   process.exit(0);
 }
-// Run from the stable workspace so all UIs share its original env, assets and SQLite file.
-process.chdir(resolve(".."));
-const { handle } = await import("../../app.js");
+const { handle } = await import("../app.js");
 const port = Number(process.env.FUELSOS_PORT || 4174);
 createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -198,7 +196,7 @@ createServer((req, res) => {
   }
   if (url.pathname === "/" && req.method === "GET") {
     const version = url.searchParams.get("ui");
-    const ui = Object.hasOwn(versions, version) ? version : "v3";
+    const ui = Object.hasOwn(versions, version) ? version : "v6";
     const end = res.end.bind(res);
     res.end = (data) =>
       end(
@@ -232,5 +230,5 @@ createServer((req, res) => {
   }
   return handle(req, res);
 }).listen(port, "127.0.0.1", () =>
-  console.log("Preview http://127.0.0.1:" + port + "/?ui=v4"),
+  console.log("Preview http://127.0.0.1:" + port + "/?ui=v6"),
 );

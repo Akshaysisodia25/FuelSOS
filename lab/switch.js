@@ -11,7 +11,7 @@ const options = {
   v4: "V4 · Immersive",
 };
 const version = new URLSearchParams(location.search).get("ui");
-const active = Object.hasOwn(options, version) ? version : "v3";
+const active = Object.hasOwn(options, version) ? version : "v6";
 const label = document.createElement("summary");
 label.textContent = "UI  /  " + options[active].split(" · ")[0];
 label.title = "Preview another UI version";
@@ -19,7 +19,7 @@ menu.append(label);
 for (const [key, name] of Object.entries(options)) {
   const a = document.createElement("a");
   a.textContent = name;
-  a.href = key === "v3" ? "/" : "/?ui=" + key;
+  a.href = key === "v6" ? "/" : "/?ui=" + key;
   if (key === active) a.setAttribute("aria-current", "page");
   menu.append(a);
 }

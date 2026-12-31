@@ -232,6 +232,7 @@ test("HTTP adapter sets private cookie, enforces origin and revokes access", asy
   assert.equal(first.status, 200);
   assert.match(first["Set-Cookie"], /HttpOnly; SameSite=Strict/);
   const cookie = first["Set-Cookie"].split(";")[0];
+  assert.equal((await post("unknown", {}, cookie)).status, 404);
   assert.equal((await post("state", {}, cookie)).body.user.role, "customer");
   assert.equal(
     (await post("state", {}, cookie, "https://example.test")).status,

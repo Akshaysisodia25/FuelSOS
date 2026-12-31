@@ -7,7 +7,9 @@
     "test": "node --test",
     "start": "node server.js",
     "dev": "node build.js && node dev.js",
-    "lab": "node lab/preview.js"
+    "lab": "node lab/preview.js",
+    "v6": "npm run build && node lab/preview.js",
+    "build:v6": "node lab/preview.js --vercel-v6"
   },
   "dependencies": {
     "framer-motion": "15.0.3",
